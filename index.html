@@ -553,6 +553,12 @@ section{scroll-margin-top:92px;margin-bottom:46px}
 .ftable th{background:var(--surface-2);padding:11px 12px}
 .ftable td{padding:11px 12px}
 .btable td{padding:12px 8px}
+.price-group{margin:26px 0 4px;font-size:16px;font-weight:800;letter-spacing:.01em}
+.price-group:first-of-type{margin-top:6px}
+.price-item{display:block;font-weight:700}
+.price-note{display:block;margin-top:2px;font-size:13px;line-height:1.6;color:var(--muted)}
+.price-foot{margin:18px 0 0;font-size:13px;line-height:1.7;color:var(--muted)}
+@media (max-width:560px){.btable td.amt{white-space:normal;text-align:right;min-width:76px}}
 
 /* timeline */
 .timeline li{padding-bottom:23px}
@@ -677,9 +683,20 @@ footer{padding:30px 0 46px}
 .budget-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:var(--d2);transition:width .45s cubic-bezier(.4,0,.2,1)}
 .budget-fill.over{background:#c0392b}
 @media (prefers-color-scheme:dark){.budget-fill.over{background:#ff8f7d}}
-.budget-marker{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+.budget-marker{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55;border-radius:2px;transform:translateX(-1px)}
 .budget-scale{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .budget-msg{font-size:14px;font-weight:600;margin:10px 0 0}
+.budget-edit-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.budget-current{font-size:13.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.budget-edit-btn{padding:7px 16px;min-height:36px;font-size:13.5px}
+.budget-editor{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.budget-editor[hidden]{display:none}
+.budget-editor-hint{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.6}
+.budget-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.budget-editor .field input{background:var(--surface-2)}
+.budget-editor .form-actions{margin-top:12px}
+.budget-editor .btn-primary{padding:9px 20px;min-height:40px}
+.budget-editor .btn-ghost{padding:8px 16px;min-height:40px}
 .sub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 6px}
 .sub-tile{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px 13px;min-width:0}
 .sub-tile .k{display:block;font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -826,7 +843,7 @@ footer{padding:30px 0 46px}
 .mini-btn.convert{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));font-weight:700}
 .mini-btn.convert:hover{color:var(--accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.budget-fill-plan{transition:none}}
-@media print{.tracker-form,.entry-actions,.jrn-foot,.jrn-tools,.jrn-export-status,
+@media print{.tracker-form,.budget-edit-row,.budget-editor,.entry-actions,.jrn-foot,.jrn-tools,.jrn-export-status,
   #docs,.doc-viewer{display:none!important}
   .jrn-entry{break-inside:avoid}.jrn-photo{max-height:340px}}
 </style>
@@ -920,6 +937,58 @@ html[data-theme="light"] .subtabs button.on{color:#fff}
 [data-expenses-sub-btn="expenses"]{--sub-c:var(--d2)}
 [data-expenses-sub-btn="budget"]{--sub-c:var(--accent)}
 @media (prefers-reduced-motion:reduce){.subtabs button{transition:none}}
+/* documents: search bar + add button live inside the card; the
+   add-document form only pops up (modal sheet) when 添加 is pressed */
+.doc-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.doc-toolbar .doc-search{flex:1 1 220px;min-width:0}
+.doc-add-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
+.doc-add-btn svg{flex:0 0 auto}
+.doc-list-status{margin:0 0 10px}
+.doc-list-status:empty{display:none}
+.doc-search{display:flex;align-items:center;gap:8px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 16px}
+.doc-search:focus-within{outline:2px solid var(--d3);outline-offset:2px}
+.doc-search>svg{color:var(--d3);flex:0 0 auto}
+.doc-search input{flex:1 1 auto;min-width:0;border:0;background:transparent;
+  font:inherit;font-size:16px;color:var(--ink);min-height:44px;padding:0;outline:none}
+.doc-search input::placeholder{color:var(--muted)}
+.doc-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.doc-search-clear{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:999px;
+  background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.doc-search-clear[hidden]{display:none}
+.doc-search-clear:hover{color:var(--ink)}
+.doc-search-clear:focus-visible{outline:2px solid var(--d3);outline-offset:2px}
+.doc-add-modal{--sc:var(--d3);position:fixed;inset:0;z-index:110;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px 18px max(18px,max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(6,10,16,.62);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.doc-add-modal[hidden]{display:none}
+.doc-add-sheet{width:min(560px,100%);max-height:100%;overflow:auto;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);padding:20px;
+  animation:doc-pop .22s ease-out}
+.doc-add-sheet:focus{outline:none}
+@keyframes doc-pop{from{opacity:0;transform:translateY(14px) scale(.98)}
+  to{opacity:1;transform:none}}
+.doc-add-head{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 0 14px}
+.doc-add-head h3{margin:0;font-size:19px;font-weight:900}
+.doc-add-close{flex:0 0 auto;width:38px;height:38px;border:1px solid var(--line);
+  border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.doc-add-close:hover{color:var(--ink);border-color:var(--sc)}
+.doc-add-close:focus-visible{outline:2px solid var(--sc);outline-offset:2px}
+.doc-add-sheet .tracker-form{margin:0}
+@media (max-width:560px){
+  .doc-add-modal{align-items:flex-end;padding:12px;
+    padding-bottom:max(12px,max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .doc-add-sheet{padding:18px 16px}
+  .doc-toolbar .doc-search{flex-basis:180px}
+}
+@media (prefers-reduced-motion:reduce){.doc-add-sheet{animation:none}}
+@media print{.doc-add-modal,.doc-toolbar{display:none!important}}
 html:not([data-tab="settings"]) #settings,
 html:not([data-tab="settings"]) #sources{display:none!important}
 html:not([data-tab="itinerary"]) main{padding-top:22px}
@@ -1165,6 +1234,16 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 .wx-hour .h-icon svg{width:100%;height:100%}
 .wx-hour .h-temp{display:block;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .wx-hour .h-precip{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+/* hour-by-hour forecast inside each day card */
+.day-wx{--hc:var(--dc);display:block;padding:14px 16px}
+.day-wx-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.day-wx-icon{flex:0 0 auto;width:26px;height:26px;color:var(--dc);display:inline-flex}
+.day-wx-icon svg{width:100%;height:100%}
+.day-wx .wx-hour{background:var(--surface)}
+.day-wx .wx-hour.now{background:color-mix(in srgb,var(--dc) 13%,var(--surface))}
+.day-wx .wx-retry{color:var(--dc);border-color:color-mix(in srgb,var(--dc) 55%,var(--line));margin-left:auto}
+.day-wx-note{margin:8px 2px 0;font-size:13px;line-height:1.65}
+@media print{.day-wx .wx-retry{display:none!important}.day-wx .wx-hourly{overflow:visible;flex-wrap:wrap}}
 /* trip overview on the Dashboard, after the hourly weather card */
 .home-grid{grid-template-areas:"now next" "weather weather" "overview overview"}
 .home-now{grid-area:now}.home-next{grid-area:next}
@@ -1199,7 +1278,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <div class="shade"></div>
 <div class="wrap inner"><div class="eyebrow" data-en="Chongqing &amp; Wulong · 16–19 December 2026" data-zh="重庆 · 武隆 — 冬日之行">重庆 · 武隆 — 冬日之行</div>
 <span class="dates" data-en="2026 · WED 16 DEC — SAT 19 DEC" data-zh="2026 · 12/16 周三 — 12/19 周六">2026 · 12/16 周三 — 12/19 周六</span>
-<h1 data-en="Winter in Chongqing" data-zh="渝冬之旅">渝冬之旅</h1>
+<h1 data-en="Lanterns on the Cliff, Bridges in the Mist" data-zh="渝冬之旅">渝冬之旅</h1>
 <h2 class="hero-subtitle" data-en="Pandas, Snowy Karsts, Neon Skylines &amp; Spicy Hotpot" data-zh="灯火、熊猫与冬日山野">灯火、熊猫与冬日山野</h2>
 <p class="sub" data-en="Hongyadong aglow after dark, pandas first thing in the morning, Wulong's great karst bridges in the winter cold — and bubbling hotpot to thaw out. Xiamen → Chongqing, 4 days / 3 nights: two days on the Yuzhong peninsula and the south-bank riverside old streets (Longmenhao, Xiahaoli, Bell Tower Square), a full day in Wulong for the Three Natural Bridges and Longshui Gorge, then Day 4 at Shibati, the Mountain City Trail and Ciqikou, with the 14:00 performance of Chongqing 1949 before the evening flight home." data-zh="厦门 → 重庆，4 天 3 晚。前两天走渝中半岛与南岸江边老街（龙门浩、下浩里、钟楼广场），第三天全天武隆天生三桥 + 龙水峡地缝，第四天十八梯、山城步道、磁器口，并在磁器口看 14:00 场《重庆1949》后乘晚班机返程。">厦门 → 重庆，4 天 3 晚。前两天走渝中半岛与南岸江边老街（龙门浩、下浩里、钟楼广场），第三天全天武隆天生三桥 + 龙水峡地缝，第四天十八梯、山城步道、磁器口，并在磁器口看 14:00 场《重庆1949》后乘晚班机返程。</p>
 <div class="chips">
@@ -1316,8 +1395,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <h2 data-en="Touchdown, Neon &amp; Spicy Hotpot" data-zh="落地、霓虹与麻辣火锅">落地、霓虹与麻辣火锅</h2>
 <p class="day-subtitle" data-en="Jiefangbei / Bayi Food Street → Hongyadong by night → hotpot" data-zh="解放碑 / 八一好吃街 → 洪崖洞夜景 → 火锅">解放碑 / 八一好吃街 → 洪崖洞夜景 → 火锅</p>
 <p class="day-route" data-en="Check in first; Jiefangbei and Hongyadong are core, Qiansimen and Jiangbeizui optional." data-zh="落地先入住；主线解放碑、洪崖洞，千厮门大桥与江北嘴视情况加游。">落地先入住；主线解放碑、洪崖洞，千厮门大桥与江北嘴视情况加游。</p>
-<div class="wx"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg><span class="cond" data-en="Cloudy → light rain" data-zh="阴转小雨">阴转小雨</span><span>8–9°C</span><span class="sep">|</span><span class="" data-en="City forecast · updated 13 Dec" data-zh="市区预报 · 12/13 更新">市区预报 · 12/13 更新</span></div>
-<p class="wx-note" data-en="China Weather forecast updated 13 Dec; check again before leaving. Waterproof jacket, grippy shoes and warm layers. Damp riverfront and reduced visibility possible; switch indoors if rain is heavy." data-zh="12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。">12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。</p>
+<div class="wx day-wx" data-day-wx="1"><div class="day-wx-head"><span aria-hidden="true" class="day-wx-icon" data-wx-icon><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg></span><span class="cond" data-wx-cond data-en="Cloudy" data-zh="阴转多云">阴转多云</span><span data-wx-temps data-en="6–9°C" data-zh="6–9°C">6–9°C</span><span class="sep">|</span><span data-en="Chongqing · hourly forecast" data-zh="重庆 · 逐小时预报">重庆 · 逐小时预报</span><button class="wx-retry" data-wx-retry hidden type="button"><span data-en="Retry" data-zh="重试">重试</span></button></div><div aria-label="Hourly forecast" class="wx-hourly" data-wx-hourly hidden></div><p class="wx-note day-wx-note" data-wx-note data-advice-en="Waterproof jacket, grippy shoes and warm layers; damp riverfront and reduced visibility possible — switch indoors if rain is heavy." data-advice-zh="带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。" data-en="Reference forecast (checked 15 Dec): cloudy in the city, 6–9°C, low rain chance. Waterproof jacket, grippy shoes and warm layers; damp riverfront and reduced visibility possible — switch indoors if rain is heavy." data-zh="参考预报（12月15日核对）：市区阴转多云，6–9°C，降雨概率低。带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。">参考预报（12月15日核对）：市区阴转多云，6–9°C，降雨概率低。带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。</p></div>
 <p class="group-note" data-en="Central Yuzhong walking core; Grand Theatre riverbank is an optional cross-river detour. Allow time to return before dinner." data-zh="片区归组：渝中步行主线，大剧院江边为跨江可选支线；晚餐前需留回程。">片区归组：渝中步行主线，大剧院江边为跨江可选支线；晚餐前需留回程。</p>
 </div>
 <div class="day-body">
@@ -1440,7 +1518,17 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <p class="mini-note" data-en="Airport → hotel: taxi 27–40 min off-peak, ≈ ¥70–85 incl. tolls; 60–80 min in the evening peak. Metro Line 10 to Hongtudi, change to Line 6 for Xiaoshizi: 60–65 min, ¥6–7, then ~8 min walk from Exit 5A. With luggage or rain, take the taxi." data-zh="机场→酒店：打车平峰 27–40 分钟、约 ¥70–85（含通行费），晚高峰 60–80 分钟；轨交 10 号线到红土地换 6 号线至小什字，60–65 分钟、¥6–7，5A 口出步行约 8 分钟。行李多或雨天更建议打车。">机场→酒店：打车平峰 27–40 分钟、约 ¥70–85（含通行费），晚高峰 60–80 分钟；轨交 10 号线到红土地换 6 号线至小什字，60–65 分钟、¥6–7，5A 口出步行约 8 分钟。行李多或雨天更建议打车。</p>
 <p class="mini-note" data-en="Airport: allow ~20 min extra for T3B satellite transfer if needed; confirm Xiamen departure terminal with airline/ticket." data-zh="机场提示：重庆江北 T3B 卫星厅可能需要捷运，预留约 20 分钟；厦门出发航站楼以机票和航司通知为准。">机场提示：重庆江北 T3B 卫星厅可能需要捷运，预留约 20 分钟；厦门出发航站楼以机票和航司通知为准。</p>
 <h3 class="blk" data-en="Hour by hour" data-zh="逐时安排">逐时安排</h3>
-<div class="decision"><h3 class="" data-en="Outbound airport reminder" data-zh="去程机场提醒">去程机场提醒</h3><p class="" data-en="For 11:25 flight, aim to reach Xiamen Gaoqi T4 by 09:25; verify terminal and check-in cutoff on ticket/airline. Passport name must match booking." data-zh="11:25 航班建议 09:25 前到厦门高崎 T4；以机票航站楼与航司值机截止为准。澳洲护照需与订单姓名一致。">11:25 航班建议 09:25 前到厦门高崎 T4；以机票航站楼与航司值机截止为准。澳洲护照需与订单姓名一致。</p></div><ol class="timeline">
+<ol class="timeline">
+<li>
+<span class="time">09:25</span><span class="dot"></span>
+<h4><span data-en="Arrive at Xiamen Gaoqi T4" data-zh="抵达厦门高崎 T4">抵达厦门高崎 T4</span><span class="tag" data-en="Departure" data-zh="出发">出发</span></h4>
+<p data-en="For the 11:25 flight, aim to reach Xiamen Gaoqi T4 by 09:25; verify the terminal and check-in cutoff on your ticket / with the airline. Your Australian passport name must match the booking." data-zh="11:25 航班建议 09:25 前到厦门高崎 T4；以机票航站楼与航司值机截止为准。澳洲护照姓名需与订单一致。">11:25 航班建议 09:25 前到厦门高崎 T4；以机票航站楼与航司值机截止为准。澳洲护照姓名需与订单一致。</p>
+</li>
+<li>
+<span class="time">09:25–11:25</span><span class="dot"></span>
+<h4><span data-en="Check-in, bags &amp; security at Gaoqi T4" data-zh="高崎 T4 值机、托运与安检">高崎 T4 值机、托运与安检</span><span class="tag" data-en="Airport" data-zh="机场">机场</span></h4>
+<p data-en="Allow plenty of time for check-in, baggage drop and security, then wait at the gate for boarding." data-zh="预留充足时间办理值机、托运与安检，提前到登机口候机。">预留充足时间办理值机、托运与安检，提前到登机口候机。</p>
+</li>
 <li>
 <span class="time">11:25–14:10</span><span class="dot"></span>
 <h4><span data-en="CA4566 to Chongqing Jiangbei T3" data-zh="乘 CA4566 飞抵重庆江北机场 T3">乘 CA4566 飞抵重庆江北机场 T3</span><span class="tag" data-en="Flight" data-zh="航班">航班</span></h4>
@@ -1496,7 +1584,6 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 </ol>
 <h3 class="blk" data-en="Highlights, pitfalls &amp; rain plan" data-zh="当天看点、避坑与雨天预案">当天看点、避坑与雨天预案</h3>
 <div class="notes">
-<div class="note"><h4 data-en="Shibati moves to Day 4" data-zh="十八梯改到 Day 4">十八梯改到 Day 4</h4><p data-en="Shibati on Day 4; reserve 20–25 min from hotel to the old street." data-zh="十八梯放 Day 4；上午另预留酒店至十八梯 20–25 分钟。">十八梯放 Day 4；上午另预留酒店至十八梯 20–25 分钟。</p></div>
 <div class="note"><h4 data-en="Best Hongyadong viewpoints" data-zh="洪崖洞最佳机位">洪崖洞最佳机位</h4><p data-en="Grand Theatre riverbank (Line 6, Grand Theatre Stn Exit 2), Qiansimen Bridge footpath, Daijiaxiang cliff path. Inside is crowded with narrow stairs — skip it." data-zh="江北嘴大剧院江边（6 号线大剧院站 2 号口）、千厮门大桥人行道、戴家巷崖壁步道；景区内部人多且楼梯窄，不必挤在楼内。">江北嘴大剧院江边（6 号线大剧院站 2 号口）、千厮门大桥人行道、戴家巷崖壁步道；景区内部人多且楼梯窄，不必挤在楼内。</p></div>
 <div class="note"><h4 data-en="Rainy-night fallback" data-zh="雨天夜景兜底">雨天夜景兜底</h4><p data-en="If evening rain and river wind are heavy, take a two-river cruise (covered cabin) or view from indoors at Raffles City. Cruises may be adjusted in rain or strong wind — check pier notices." data-zh="傍晚雨大、江边风大时，改乘两江游船（船舱有顶棚）或到来福士广场室内观景；游船在雨天与大风天可能调整，以码头公告为准。">傍晚雨大、江边风大时，改乘两江游船（船舱有顶棚）或到来福士广场室内观景；游船在雨天与大风天可能调整，以码头公告为准。</p></div>
 <div class="note"><h4 data-en="Eating on Bayi Food Street" data-zh="八一好吃街吃法">八一好吃街吃法</h4><p data-en="Tangyuan, hot-and-sour noodles, ice jelly, crispy pork — small portions, shared, saving room for hotpot. Queue online ahead of the dinner rush." data-zh="山城小汤圆、酸辣粉、冰粉、酥肉等每样点小份分着吃，留肚子给晚餐火锅；火锅饭点排队，提前在平台取号。">山城小汤圆、酸辣粉、冰粉、酥肉等每样点小份分着吃，留肚子给晚餐火锅；火锅饭点排队，提前在平台取号。</p></div>
@@ -1569,8 +1656,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <h2 data-en="Pandas, Museums &amp; Old Streets" data-zh="熊猫、博物馆与老街">熊猫、博物馆与老街</h2>
 <p class="day-subtitle" data-en="Chongqing Zoo (pandas) → Yangjiaping lunch → Three Gorges Museum + Great Hall → Longmenhao Old Street → Xiahaoli → Bell Tower Square" data-zh="重庆动物园（熊猫馆）→ 杨家坪午餐 → 三峡博物馆 + 人民大礼堂 → 龙门浩老街 → 下浩里 → 钟楼广场">重庆动物园（熊猫馆）→ 杨家坪午餐 → 三峡博物馆 + 人民大礼堂 → 龙门浩老街 → 下浩里 → 钟楼广场</p>
 <p class="day-route" data-en="Zoo arrival 08:15; official listing opens at 08:00. Museum afternoon, south bank evening. Liziba photo stop and Bell Tower optional." data-zh="08:15 到动物园；官方名录 08:00 开园。下午博物馆，傍晚南岸。李子坝下车及钟楼均可选。">08:15 到动物园；官方名录 08:00 开园。下午博物馆，傍晚南岸。李子坝下车及钟楼均可选。</p>
-<div class="wx"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg><span class="cond" data-en="Cloudy → light rain" data-zh="阴转小雨">阴转小雨</span><span>7–10°C</span><span class="sep">|</span><span class="" data-en="Damp riverfront; carry rain gear" data-zh="江边湿冷，带雨具">江边湿冷，带雨具</span></div>
-<p class="wx-note" data-en="China Weather forecast updated 13 Dec; check again before leaving. Waterproof jacket, grippy shoes and warm layers. Damp riverfront and reduced visibility possible; switch indoors if rain is heavy." data-zh="12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。">12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。</p>
+<div class="wx day-wx" data-day-wx="2"><div class="day-wx-head"><span aria-hidden="true" class="day-wx-icon" data-wx-icon><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg></span><span class="cond" data-wx-cond data-en="Cloudy" data-zh="阴转多云">阴转多云</span><span data-wx-temps data-en="6–9°C" data-zh="6–9°C">6–9°C</span><span class="sep">|</span><span data-en="Chongqing · hourly forecast" data-zh="重庆 · 逐小时预报">重庆 · 逐小时预报</span><button class="wx-retry" data-wx-retry hidden type="button"><span data-en="Retry" data-zh="重试">重试</span></button></div><div aria-label="Hourly forecast" class="wx-hourly" data-wx-hourly hidden></div><p class="wx-note day-wx-note" data-wx-note data-advice-en="Waterproof jacket, grippy shoes and warm layers; damp riverfront and reduced visibility possible — switch indoors if rain is heavy." data-advice-zh="带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。" data-en="Reference forecast (checked 15 Dec): cloudy in the city, 6–9°C, low rain chance. Waterproof jacket, grippy shoes and warm layers; damp riverfront and reduced visibility possible — switch indoors if rain is heavy." data-zh="参考预报（12月15日核对）：市区阴转多云，6–9°C，降雨概率低。带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。">参考预报（12月15日核对）：市区阴转多云，6–9°C，降雨概率低。带防水外套、防滑鞋和保暖层；江边湿冷、能见度可能下降，雨大时改室内。</p></div>
 <p class="group-note" data-en="Zoo west, then museum in Yuzhong, then Longmenhao and Xiahaoli. Bell Tower is toward the opposite bank of Chaotianmen; skip in rain or if behind schedule." data-zh="先西线动物园再回渝中，随后南岸龙门浩、下浩里。钟楼广场在朝天门对岸方向，湿滑或时间紧就取消；不用硬走完整滨江线路。">先西线动物园再回渝中，随后南岸龙门浩、下浩里。钟楼广场在朝天门对岸方向，湿滑或时间紧就取消；不用硬走完整滨江线路。</p>
 </div>
 <div class="day-body">
@@ -1984,8 +2070,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <h2 data-en="Snowy Karsts &amp; Deep Gorges" data-zh="雪山喀斯特与深峡地缝">雪山喀斯特与深峡地缝</h2>
 <p class="day-subtitle" data-en="Chongqing East → Wulong South → Visitor Centre → Three Natural Bridges → lunch in Fairy Mountain Town → Longshui Gorge → back" data-zh="重庆东 → 武隆南 → 仙女山游客中心 → 天生三桥 → 仙女山镇午餐 → 龙水峡地缝 → 返程">重庆东 → 武隆南 → 仙女山游客中心 → 天生三桥 → 仙女山镇午餐 → 龙水峡地缝 → 返程</p>
 <p class="day-route" data-en="Booked itinerary: G2427 at 08:08 to Wulong South. Prioritise Bridges and default to dropping the Gorge if delayed. Confirm snow, access and both shuttles." data-zh="已订行程：08:08 G2427 前往武隆南。三桥优先，地缝默认可舍。出发前确认雪情、景区及往返接驳。">已订行程：08:08 G2427 前往武隆南。三桥优先，地缝默认可舍。出发前确认雪情、景区及往返接驳。</p>
-<div class="wx"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><path d="M8 19h.01M12 20h.01M16 19h.01M9 22h.01M13 22h.01"></path></svg><span class="cond" data-en="Fairy Mountain sleet" data-zh="仙女山雨夹雪">仙女山雨夹雪</span><span>−1–1°C</span><span class="sep">|</span><span class="" data-en="City 5–8°C light rain; mountain snow risk" data-zh="市区 5–8°C 小雨；高海拔雨雪风险">市区 5–8°C 小雨；高海拔雨雪风险</span></div>
-<p class="wx-note" data-en="China Weather forecast updated 13 Dec; check again before leaving. Waterproof jacket, grippy shoes and warm layers. Mountain forecast differs from the gorge itself; cancel Wulong if icy or roads close." data-zh="12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。山区预报与峡谷实际温度不同；冰雪或封路时取消武隆，不冒险。">12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。山区预报与峡谷实际温度不同；冰雪或封路时取消武隆，不冒险。</p>
+<div class="wx day-wx" data-day-wx="3"><div class="day-wx-head"><span aria-hidden="true" class="day-wx-icon" data-wx-icon><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><path d="M8 19h.01M12 20h.01M16 19h.01M9 22h.01M13 22h.01"></path></svg></span><span class="cond" data-wx-cond data-en="Rain &amp; snow showers" data-zh="雨雪">雨雪</span><span data-wx-temps data-en="High ~5°C" data-zh="最高约 5°C">最高约 5°C</span><span class="sep">|</span><span data-en="Wulong · hourly forecast" data-zh="武隆 · 逐小时预报">武隆 · 逐小时预报</span><button class="wx-retry" data-wx-retry hidden type="button"><span data-en="Retry" data-zh="重试">重试</span></button></div><div aria-label="Hourly forecast" class="wx-hourly" data-wx-hourly hidden></div><p class="wx-note day-wx-note" data-wx-note data-advice-en="Waterproof layer and non-slip shoes essential; sleet/snow and icy patches likely at Fairy Mountain altitude — skip the Gorge if paths are icy, and cancel Wulong if roads close." data-advice-zh="防水外套、防滑鞋和保暖层必备；仙女山高海拔可能雨夹雪、路面结冰，地缝路径湿滑就跳过，冰雪封路则取消武隆。" data-en="Reference forecast (checked 15 Dec): rain/snow showers in Wulong, high ~5°C, with sleet and icy-road risk at altitude. Waterproof layer and non-slip shoes essential; sleet/snow and icy patches likely at Fairy Mountain altitude — skip the Gorge if paths are icy, and cancel Wulong if roads close." data-zh="参考预报（12月15日核对）：武隆雨雪，最高约 5°C，高海拔有雨夹雪与道路结冰风险。防水外套、防滑鞋和保暖层必备；仙女山高海拔可能雨夹雪、路面结冰，地缝路径湿滑就跳过，冰雪封路则取消武隆。">参考预报（12月15日核对）：武隆雨雪，最高约 5°C，高海拔有雨夹雪与道路结冰风险。防水外套、防滑鞋和保暖层必备；仙女山高海拔可能雨夹雪、路面结冰，地缝路径湿滑就跳过，冰雪封路则取消武隆。</p></div>
 </div>
 <div class="day-body">
 <h3 class="blk day-audit-title" data-en="Day 3 review" data-zh="本日复核">本日复核</h3><article class="audit-item day-audit" style="--dc:var(--d3)"><div class="audit-label" data-en="Review · Day 3" data-zh="复核 · Day 3">复核 · Day 3</div><h3 class="" data-en="High risk / weather go-no-go" data-zh="高风险 / 天气决定去留">高风险 / 天气决定去留</h3><p class="" data-en="12 Dec meteorological bulletin: renewed rain/snow 18–19 Dec, locally heavy at elevation. Gorge is not guaranteed. Do not depart without confirming access, opening and return transport." data-zh="12/12 重庆气象通报：18–19 日新一轮雨雪，高海拔局地大到暴雪。不能把地缝当必去；不确认道路、景区及返程接驳就不要出发。">12/12 重庆气象通报：18–19 日新一轮雨雪，高海拔局地大到暴雪。不能把地缝当必去；不确认道路、景区及返程接驳就不要出发。</p></article>
@@ -2255,8 +2340,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <h2 data-en="Old Town, Big Show &amp; Home" data-zh="老城、大戏与归途">老城、大戏与归途</h2>
 <p class="day-subtitle" data-en="Shibati in morning light → Mountain City Trail → Ciqikou → Chongqing 1949 (14:00) → collect bags → MF8424 home" data-zh="十八梯晨光 → 山城步道 → 磁器口 → 《重庆1949》14:00 场 → 取行李 → MF8424 晚班机返程">十八梯晨光 → 山城步道 → 磁器口 → 《重庆1949》14:00 场 → 取行李 → MF8424 晚班机返程</p>
 <p class="day-route" data-en="Fixed 14:00 show and 20:10 flight. Shibati core, Mountain City Trail optional; buy gifts earlier if possible. Target theatre 13:15, airport by 18:00." data-zh="固定演出 14:00 与航班 20:10。上午十八梯必选、山城步道可选，伴手礼尽量提前买；目标 13:15 到剧院、18:00 前到机场。">固定演出 14:00 与航班 20:10。上午十八梯必选、山城步道可选，伴手礼尽量提前买；目标 13:15 到剧院、18:00 前到机场。</p>
-<div class="wx"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg><span class="cond" data-en="Light rain → cloudy" data-zh="小雨转阴">小雨转阴</span><span>5–7°C</span><span class="sep">|</span><span class="" data-en="Slippery steps; trail optional" data-zh="湿滑台阶，步道可取消">湿滑台阶，步道可取消</span></div>
-<p class="wx-note" data-en="China Weather forecast updated 13 Dec; check again before leaving. Waterproof jacket, grippy shoes and warm layers. Damp riverfront and reduced visibility possible; switch indoors if rain is heavy." data-zh="12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。">12 月 13 日中国天气网预报；出门前再次查看。带防水外套、防滑鞋、保暖层。江边湿冷、能见度可能下降，雨大时改室内。</p>
+<div class="wx day-wx" data-day-wx="4"><div class="day-wx-head"><span aria-hidden="true" class="day-wx-icon" data-wx-icon><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg></span><span class="cond" data-wx-cond data-en="Cloudy" data-zh="多云">多云</span><span data-wx-temps data-en="High ~7°C" data-zh="最高约 7°C">最高约 7°C</span><span class="sep">|</span><span data-en="Chongqing · hourly forecast" data-zh="重庆 · 逐小时预报">重庆 · 逐小时预报</span><button class="wx-retry" data-wx-retry hidden type="button"><span data-en="Retry" data-zh="重试">重试</span></button></div><div aria-label="Hourly forecast" class="wx-hourly" data-wx-hourly hidden></div><p class="wx-note day-wx-note" data-wx-note data-advice-en="Waterproof jacket, grippy shoes and warm layers; steps may be slippery — the trail is optional, favour indoors if rain is heavy." data-advice-zh="带防水外套、防滑鞋和保暖层；台阶湿滑，山城步道可取消，雨大时优先室内。" data-en="Reference forecast (checked 15 Dec): cloudy in the city, high ~7°C — the coldest city day of the trip. Waterproof jacket, grippy shoes and warm layers; steps may be slippery — the trail is optional, favour indoors if rain is heavy." data-zh="参考预报（12月15日核对）：市区多云，最高约 7°C，是四天里最冷的一天。带防水外套、防滑鞋和保暖层；台阶湿滑，山城步道可取消，雨大时优先室内。">参考预报（12月15日核对）：市区多云，最高约 7°C，是四天里最冷的一天。带防水外套、防滑鞋和保暖层；台阶湿滑，山城步道可取消，雨大时优先室内。</p></div>
 <p class="group-note" data-en="Yuzhong → Ciqikou → hotel baggage → airport. Trail must not jeopardise show. Confirm bag storage and quick pickup; finish gifts before the show." data-zh="渝中 → 磁器口 → 酒店取行李 → 机场；山城步道不拖累固定演出。酒店确认寄存及快速取件，演出前完成购物。">渝中 → 磁器口 → 酒店取行李 → 机场；山城步道不拖累固定演出。酒店确认寄存及快速取件，演出前完成购物。</p>
 </div>
 <div class="day-body">
@@ -2403,7 +2487,6 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 </table>
 </div>
 <p class="mini-note" data-en="Target T3A 17:45–18:00, contingency 18:30. XiamenAir publishes CKG–XMN check-in cutoff 30 min before flight (19:40), gate closure 15 min (19:55), counter opens about 125 min prior. Follow airline on the day." data-zh="目标 17:45–18:00 到 T3A，最迟应急 18:30；厦航官网重庆至厦门值机截止起飞前 30 分钟（19:40），登机口前 15 分钟（19:55）。柜台约起飞前 125 分钟开放。以当天航司通知为准。">目标 17:45–18:00 到 T3A，最迟应急 18:30；厦航官网重庆至厦门值机截止起飞前 30 分钟（19:40），登机口前 15 分钟（19:55）。柜台约起飞前 125 分钟开放。以当天航司通知为准。</p>
-<div class="timing-check"><h3 class="" data-en="Why keep 14:00" data-zh="为什么保留 14:00 场">为什么保留 14:00 场</h3><p class="" data-en="15:15 finish, expected hotel 16:30, depart 16:45, airport 18:00. If not at hotel by 16:30, compare live taxi/metro ETAs immediately. 16:00 show is unsuitable with the luggage detour." data-zh="15:15 散场，预计 16:30 到酒店、16:45 离开、18:00 到机场。若 16:30 尚未到酒店，立即比较实时打车与地铁 ETA。16:00 场不适合回酒店取行李的安排。">15:15 散场，预计 16:30 到酒店、16:45 离开、18:00 到机场。若 16:30 尚未到酒店，立即比较实时打车与地铁 ETA。16:00 场不适合回酒店取行李的安排。</p></div>
 <h3 class="blk" data-en="Hour by hour" data-zh="逐时安排">逐时安排</h3>
 <ol class="timeline">
 <li>
@@ -2447,7 +2530,6 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <span class="time">14:00–15:15</span><span class="dot"></span>
 <h4><span data-en="Booked Chongqing 1949 show" data-zh="《重庆1949》已购演出">《重庆1949》已购演出</span><span class="tag" data-en="Show" data-zh="演出">演出</span></h4>
 <p data-en="75 minutes without intermission; allow 5–15 min for crowd exit." data-zh="75 分钟，无中场；散场需预留 5–15 分钟出场。">75 分钟，无中场；散场需预留 5–15 分钟出场。</p>
-<div class="detail" data-en="Keep the 14:00 show; 16:00 is unsuitable with hotel luggage pickup." data-zh="固定 14:00 场；16:00 场不适合还需返酒店取行李的方案。">固定 14:00 场；16:00 场不适合还需返酒店取行李的方案。</div>
 </li>
 <li>
 <span class="time">15:15–16:30</span><span class="dot"></span>
@@ -2516,7 +2598,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <div class="place">
 <h4 data-en="Ticket bought: Zone B premium (14:00 show)" data-zh="票已购：B 区尊宾席（14:00 场）">票已购：B 区尊宾席（14:00 场）</h4>
 <p class="meta"><span data-en="19 Dec, 14:00 · ~75 min · Zone B premium ¥329" data-zh="12 月 19 日 14:00 场 · 约 75 分钟 · B 区尊宾席 ¥329">12 月 19 日 14:00 场 · 约 75 分钟 · B 区尊宾席 ¥329</span></p>
-<p data-en="Shows run daily at 14:00, 16:00 and other times — this itinerary takes the 14:00 show. The 16:00 show ends around 17:15, too late for the 20:10 MF8424 once the hotel bag collection is counted. The ticket is bought and your details are registered with the theatre; once verified and issued it is non-refundable and non-exchangeable, and the theatre will call if anything is wrong." data-zh="每天有 14:00、16:00 等场次，本行程选 14:00 场：16:00 场散场约 17:15，赶不上 20:10 的 MF8424（还要回酒店取行李）。门票已购买，信息已在剧院登记；验卷出票后不退不换，如信息有误剧院会电话联系。">每天有 14:00、16:00 等场次，本行程选 14:00 场：16:00 场散场约 17:15，赶不上 20:10 的 MF8424（还要回酒店取行李）。门票已购买，信息已在剧院登记；验卷出票后不退不换，如信息有误剧院会电话联系。</p>
+<p data-en="The ticket is bought and your details are registered with the theatre; once verified and issued it is non-refundable and non-exchangeable, and the theatre will call if anything is wrong." data-zh="门票已购买，信息已在剧院登记；验卷出票后不退不换，如信息有误剧院会电话联系。">门票已购买，信息已在剧院登记；验卷出票后不退不换，如信息有误剧院会电话联系。</p>
 </div>
 <div class="place">
 <h4 data-en="Location: right beside Ciqikou" data-zh="位置：就在磁器口旁">位置：就在磁器口旁</h4>
@@ -2548,20 +2630,43 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <!-- ================= BUDGET ================= -->
 <section id="budget">
 <div class="card panel">
-<h2 class="sec-title" data-en="Budget Guide (solo traveller)" data-zh="预算参考（单人独住）">预算参考（单人独住）</h2>
-<p class="sec-lede" data-en="Solo trip, one person in the room: the hotel is counted at the full room rate, not split. Wulong tickets ¥210, electric cart ¥0. The Chongqing 1949 ticket for the 14:00 show (Zone B premium, bought) at ¥329 is included in the total. Excludes shopping and cruises; actual prices at booking prevail." data-zh="单人出行、一人独住一间房：住宿按整间房价全计，不再分摊。武隆门票 ¥210、电瓶车 ¥0；《重庆1949》14:00 场门票（B 区尊宾席，已购）¥329 已计入总计。不含购物、游船等可选消费，实际价格以预订时为准。">单人出行、一人独住一间房：住宿按整间房价全计，不再分摊。武隆门票 ¥210、电瓶车 ¥0；《重庆1949》14:00 场门票（B 区尊宾席，已购）¥329 已计入总计。不含购物、游船等可选消费，实际价格以预订时为准。</p>
-<div class="decision"><h3 class="" data-en="Budget adjustment" data-zh="预算调整">预算调整</h3><p class="" data-en="Rail is fixed at 71+74=145 on the booked G2427 + C6398. Bridges-only saves ¥85; cancelling Wulong saves refundable amounts. Reserve another ¥200–400 for transport/weather changes, for a total cash/budget allowance of ¥3,416–4,884 excluding shopping." data-zh="高铁已订 G2427 + C6398，合计 71+74=145 元。若仅游三桥，减 ¥85；若取消武隆，减去实际可退部分。额外建议留 ¥200–400 应急交通及天气改签预算，总备款约 ¥3,416–4,884（不含购物）。">高铁已订 G2427 + C6398，合计 71+74=145 元。若仅游三桥，减 ¥85；若取消武隆，减去实际可退部分。额外建议留 ¥200–400 应急交通及天气改签预算，总备款约 ¥3,416–4,884（不含购物）。</p></div><table class="btable">
-<tr><td data-en="Return flights (incl. taxes; varies by date and cabin)" data-zh="往返机票（含税，随日期与舱位浮动）">往返机票（含税，随日期与舱位浮动）</td><td class="amt">¥950–1050</td></tr>
-<tr><td data-en="Hotel, 3 nights (Yunjian; solo occupancy — full room rate for one person, not split; actual booking prevails)" data-zh="住宿 3 晚（云涧高空江景酒店，单人独住一间房，按整间房价全计、不分摊；以实际预订为准）">住宿 3 晚（云涧高空江景酒店，单人独住一间房，按整间房价全计、不分摊；以实际预订为准）</td><td class="amt" data-en="¥900–1,800 (full room)" data-zh="¥900–1,800（整间房）">¥900–1,800（整间房）</td></tr>
-<tr><td data-en="City transport (metro, taxis, river crossings)" data-zh="市内交通（地铁、打车、过江）">市内交通（地铁、打车、过江）</td><td class="amt">¥150–250</td></tr>
-<tr><td data-en="Wulong day (rail ¥145 + shuttle ¥32 + both sites ¥210)" data-zh="武隆一日全包（高铁 ¥145 + 直通车 ¥32 + 两景区 ¥210）">武隆一日全包（高铁 ¥145 + 直通车 ¥32 + 两景区 ¥210）</td><td class="amt">¥387</td></tr>
-<tr><td data-en="Of which: Wulong tickets (Bridges ¥125 + Gorge ¥85; exit cart suspended, ¥0)" data-zh="其中：武隆门票（三桥 ¥125 + 地缝 ¥85；出口电瓶车已停运 ¥0）">其中：武隆门票（三桥 ¥125 + 地缝 ¥85；出口电瓶车已停运 ¥0）</td><td class="amt">¥210</td></tr>
-<tr><td data-en="Food (4 days, meals + snacks)" data-zh="餐饮（4 天，正餐 + 小吃）">餐饮（4 天，正餐 + 小吃）</td><td class="amt">¥480–640</td></tr>
-<tr><td data-en="Small city tickets (zoo ¥20; Longmenhao, Xiahaoli, Bell Tower Square, Shibati and the Mountain City Trail are all free; +¥8 if entering the Great Hall)" data-zh="市内小门票（动物园 ¥20；龙门浩、下浩里、钟楼广场、十八梯、山城步道均免费；进人民大礼堂内部另加 ¥8）">市内小门票（动物园 ¥20；龙门浩、下浩里、钟楼广场、十八梯、山城步道均免费；进人民大礼堂内部另加 ¥8）</td><td class="amt">¥20–28</td></tr>
-<tr><td data-en="Chongqing 1949 ticket (Day 4 · 14:00 show, Zone B premium, bought)" data-zh="《重庆1949》门票（Day 4 · 14:00 场，B 区尊宾席，已购）">《重庆1949》门票（Day 4 · 14:00 场，B 区尊宾席，已购）</td><td class="amt">¥329</td></tr>
-<tr><td data-en="Gifts, creative goods &amp; shopping" data-zh="伴手礼、文创与购物">伴手礼、文创与购物</td><td class="amt" data-en="As needed — excluded" data-zh="按需，不纳入总计">按需，不纳入总计</td></tr>
-<tr class="total"><td data-en="Solo base total (single occupancy, full room rate, incl. the Chongqing 1949 ticket, excl. shopping)" data-zh="单人基础总计（独住一间房、房价全计，含《重庆1949》门票，不含购物）">单人基础总计（独住一间房、房价全计，含《重庆1949》门票，不含购物）</td><td class="amt">¥3,216–4,484</td></tr>
+<h2 class="sec-title" data-en="Budget Guide: Everyday Prices in Chongqing" data-zh="预算参考：重庆日常物价">预算参考：重庆日常物价</h2>
+<p class="sec-lede" data-en="A quick reference for common travel spending — breakfast, water, taxis and the metro — so small costs are easy to judge on the spot. Prices are approximate and vary by neighbourhood and shop; scenic areas and malls usually charge more." data-zh="日常小额花销的速查表——早餐、瓶装水、打车、地铁——方便现场判断贵不贵。价格均为约数，随地段和店铺浮动；景区和商场里通常更贵一些。">日常小额花销的速查表——早餐、瓶装水、打车、地铁——方便现场判断贵不贵。价格均为约数，随地段和店铺浮动；景区和商场里通常更贵一些。</p>
+
+<h3 class="price-group" data-en="Food &amp; drink" data-zh="吃喝">吃喝</h3>
+<table class="btable">
+<tr><td><span class="price-item" data-en="Simple breakfast" data-zh="简单早餐">简单早餐</span><span class="price-note" data-en="A bowl of xiaomian noodles, or soy milk with youtiao / buns at a street stall or small shop." data-zh="一碗小面，或豆浆配油条、包子，路边摊和小店的价格。">一碗小面，或豆浆配油条、包子，路边摊和小店的价格。</span></td><td class="amt">¥8–20</td></tr>
+<tr><td><span class="price-item" data-en="Bottled water" data-zh="瓶装水">瓶装水</span><span class="price-note" data-en="Convenience-store price; expect ¥3–5 inside scenic areas and stations." data-zh="便利店价；景区和车站里多为 ¥3–5。">便利店价；景区和车站里多为 ¥3–5。</span></td><td class="amt">¥2–3</td></tr>
+<tr><td><span class="price-item" data-en="Soft drink / iced tea" data-zh="汽水 / 冰红茶">汽水 / 冰红茶</span><span class="price-note" data-en="A chilled can or bottle from a convenience store." data-zh="便利店冰镇罐装或瓶装。">便利店冰镇罐装或瓶装。</span></td><td class="amt">¥3–6</td></tr>
+<tr><td><span class="price-item" data-en="Convenience-store coffee" data-zh="便利店咖啡">便利店咖啡</span><span class="price-note" data-en="Fresh-brewed cup; chain coffee shops usually run ¥15–35." data-zh="现磨一杯；连锁咖啡店多在 ¥15–35。">现磨一杯；连锁咖啡店多在 ¥15–35。</span></td><td class="amt">¥8–15</td></tr>
+<tr><td><span class="price-item" data-en="Milk tea / fruit tea" data-zh="奶茶 / 果茶">奶茶 / 果茶</span><span class="price-note" data-en="A standard cup from a tea chain; toppings and large sizes cost extra." data-zh="茶饮连锁的标准杯；加料和大杯另加钱。">茶饮连锁的标准杯；加料和大杯另加钱。</span></td><td class="amt">¥10–22</td></tr>
+<tr><td><span class="price-item" data-en="Street snack" data-zh="街边小吃">街边小吃</span><span class="price-note" data-en="Ice jelly, hot-and-sour noodles, crispy pork and the like — one small portion." data-zh="冰粉、酸辣粉、酥肉等，一小份的价格。">冰粉、酸辣粉、酥肉等，一小份的价格。</span></td><td class="amt">¥5–18</td></tr>
+<tr><td><span class="price-item" data-en="Casual lunch" data-zh="简单午餐">简单午餐</span><span class="price-note" data-en="Noodles, wontons or a rice set at a neighbourhood eatery." data-zh="社区小店的面条、抄手或盖饭套餐。">社区小店的面条、抄手或盖饭套餐。</span></td><td class="amt">¥12–30</td></tr>
+<tr><td><span class="price-item" data-en="Hotpot, per person" data-zh="火锅（人均）">火锅（人均）</span><span class="price-note" data-en="A typical local hotpot meal; the broth fee is usually charged separately." data-zh="本地火锅一顿的常见人均；锅底费多另算。">本地火锅一顿的常见人均；锅底费多另算。</span></td><td class="amt">¥60–120</td></tr>
 </table>
+
+<h3 class="price-group" data-en="Getting around" data-zh="出行">出行</h3>
+<table class="btable">
+<tr><td><span class="price-item" data-en="Metro, single fare" data-zh="地铁单程票">地铁单程票</span><span class="price-note" data-en="Priced by distance; most city-centre hops are ¥2–4." data-zh="按里程计价；市中心短途多为 ¥2–4。">按里程计价；市中心短途多为 ¥2–4。</span></td><td class="amt">¥2–7</td></tr>
+<tr><td><span class="price-item" data-en="City bus" data-zh="公交车">公交车</span><span class="price-note" data-en="Flat fare on most air-conditioned city routes." data-zh="多数空调公交线路一票制。">多数空调公交线路一票制。</span></td><td class="amt">¥2</td></tr>
+<tr><td><span class="price-item" data-en="Taxi, flag-fall" data-zh="出租车起步价">出租车起步价</span><span class="price-note" data-en="¥10 for the first 3 km by day, then about ¥2 per km; at night the flag-fall is ¥11 and about ¥2.3 per km." data-zh="白天起步 ¥10 含 3 公里，之后约 ¥2/公里；夜间起步 ¥11，约 ¥2.3/公里。">白天起步 ¥10 含 3 公里，之后约 ¥2/公里；夜间起步 ¥11，约 ¥2.3/公里。</span></td><td class="amt">¥10–11</td></tr>
+<tr><td><span class="price-item" data-en="Taxi, short hop in the centre" data-zh="市中心短途打车">市中心短途打车</span><span class="price-note" data-en="A few kilometres across the peninsula or over a bridge, traffic permitting." data-zh="半岛内或过江几公里的路程，不堵车时。">半岛内或过江几公里的路程，不堵车时。</span></td><td class="amt">¥10–25</td></tr>
+<tr><td><span class="price-item" data-en="Ride-hailing, short hop" data-zh="网约车短途">网约车短途</span><span class="price-note" data-en="Similar to a taxi off-peak; surge pricing applies in rain and rush hour." data-zh="平峰与出租车相近；雨天和早晚高峰会动态加价。">平峰与出租车相近；雨天和早晚高峰会动态加价。</span></td><td class="amt">¥10–30</td></tr>
+<tr><td><span class="price-item" data-en="Taxi to the airport" data-zh="打车去机场">打车去机场</span><span class="price-note" data-en="From the city centre, including tolls; allow more in heavy traffic." data-zh="市中心出发含过路费；堵车时再多留一些。">市中心出发含过路费；堵车时再多留一些。</span></td><td class="amt">¥70–85</td></tr>
+<tr><td><span class="price-item" data-en="Airport bus" data-zh="机场大巴">机场大巴</span><span class="price-note" data-en="The budget option between the airport and the city centre." data-zh="机场往返市中心的省钱选择。">机场往返市中心的省钱选择。</span></td><td class="amt">≈ ¥15</td></tr>
+<tr><td><span class="price-item" data-en="Shared bike" data-zh="共享单车">共享单车</span><span class="price-note" data-en="Per 30 minutes; handy on flat riverside stretches — Chongqing hills are another matter." data-zh="按 30 分钟计费；江边平路好用，爬坡就另说了。">按 30 分钟计费；江边平路好用，爬坡就另说了。</span></td><td class="amt">¥1.5–3</td></tr>
+</table>
+
+<h3 class="price-group" data-en="Sightseeing &amp; everyday bits" data-zh="游玩与日常">游玩与日常</h3>
+<table class="btable">
+<tr><td><span class="price-item" data-en="City attraction ticket" data-zh="市内景点门票">市内景点门票</span><span class="price-note" data-en="Many old streets, viewpoints and museums are free; paid city sights are usually in this range." data-zh="不少老街、观景台和博物馆免费；收费的市内景点多在此区间。">不少老街、观景台和博物馆免费；收费的市内景点多在此区间。</span></td><td class="amt" data-en="Free–¥50" data-zh="免费–¥50">免费–¥50</td></tr>
+<tr><td><span class="price-item" data-en="Power-bank rental" data-zh="共享充电宝">共享充电宝</span><span class="price-note" data-en="Per hour from a rental station in a mall, restaurant or scenic area." data-zh="商场、餐馆、景区里的租借柜，按小时计费。">商场、餐馆、景区里的租借柜，按小时计费。</span></td><td class="amt">¥3–4<span data-en=" / hr" data-zh="/小时">/小时</span></td></tr>
+<tr><td><span class="price-item" data-en="Luggage storage" data-zh="行李寄存">行李寄存</span><span class="price-note" data-en="Per bag per day at stations and larger scenic areas." data-zh="车站和大型景区按件按天收费。">车站和大型景区按件按天收费。</span></td><td class="amt">¥10–20</td></tr>
+<tr><td><span class="price-item" data-en="Convenience-store umbrella" data-zh="便利店雨伞">便利店雨伞</span><span class="price-note" data-en="A basic folding umbrella when the rain catches you out." data-zh="下雨被困时买一把基础折叠伞。">下雨被困时买一把基础折叠伞。</span></td><td class="amt">¥15–30</td></tr>
+<tr><td><span class="price-item" data-en="Souvenir snack box" data-zh="特产礼盒">特产礼盒</span><span class="price-note" data-en="Mahua twists, hotpot base and similar gift boxes; main-street shops carry a markup, so compare unit prices." data-zh="麻花、火锅底料等礼盒；正街店铺溢价偏高，先比单价。">麻花、火锅底料等礼盒；正街店铺溢价偏高，先比单价。</span></td><td class="amt">¥20–60</td></tr>
+</table>
+
+<p class="price-foot" data-en="All prices are approximate reference ranges for everyday spending in Chongqing, not quotes — the price shown at the shop, station or in the app is the one that counts." data-zh="以上均为重庆日常消费的约数参考，不是报价——以店铺、车站或 App 显示的价格为准。">以上均为重庆日常消费的约数参考，不是报价——以店铺、车站或 App 显示的价格为准。</p>
 </div>
 </section>
 <!-- ================= JOURNAL ================= -->
@@ -2613,6 +2718,22 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <h2 class="sec-title" data-en="Tickets &amp; Documents" data-zh="票据与证件">票据与证件</h2>
 <p class="sec-lede" data-en="Booking confirmations and ticket screenshots in one place — flights, hotel, the Chongqing 1949 ticket — so you're not digging through your gallery or inbox at the gate." data-zh="把机票、酒店、《重庆1949》门票等预订确认和截图都放这里，检票时不用翻相册和邮箱。">把机票、酒店、《重庆1949》门票等预订确认和截图都放这里，检票时不用翻相册和邮箱。</p>
 <p class="store-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-en="Documents stay on this device and browser only — nothing is uploaded or synced, and clearing browser data removes them. Keep a backup of anything important elsewhere too." data-zh="票据只保存在此设备/浏览器中，不上传、不同步；清除浏览器数据会一并删掉。重要证件请另外留一份备份。">票据只保存在此设备/浏览器中，不上传、不同步；清除浏览器数据会一并删掉。重要证件请另外留一份备份。</span></p>
+<div class="doc-toolbar">
+<div class="doc-search" role="search">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+<input aria-label="搜索文档" autocomplete="off" enterkeyhint="search" id="doc-search" placeholder="搜索票据名称，如：机票、酒店、1949" type="search"/>
+<button aria-label="清除搜索" class="doc-search-clear" hidden id="doc-search-clear" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<button aria-haspopup="dialog" class="btn-primary doc-add-btn" id="doc-add-open" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add" data-zh="添加">添加</span></button>
+</div>
+<p aria-live="polite" class="form-status doc-list-status" id="doc-list-status"></p>
+<p class="jrn-count" id="doc-count" style="margin-bottom:12px"></p>
+<div id="doc-list"></div>
+</div>
+</section>
+<div aria-label="Add document" aria-modal="true" class="doc-add-modal" hidden id="doc-add-modal" role="dialog">
+<div class="doc-add-sheet" id="doc-add-sheet" tabindex="-1">
+<div class="doc-add-head"><h3 data-en="Add document" data-zh="添加文档">添加文档</h3><button aria-label="关闭" class="doc-add-close" id="doc-add-close" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <form class="tracker-form" id="doc-form" novalidate>
 <div class="form-grid jrn-grid">
 <div class="field"><label for="doc-label" data-en="Label" data-zh="名称">名称</label><input id="doc-label" maxlength="80" type="text"/></div>
@@ -2637,13 +2758,12 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 </div>
 <div class="form-actions">
 <button class="btn-primary" id="doc-submit" type="submit">添加文档</button>
+<button class="btn-ghost" id="doc-add-cancel" type="button"><span data-en="Cancel" data-zh="取消">取消</span></button>
 <p aria-live="polite" class="form-status" id="doc-status"></p>
 </div>
 </form>
-<p class="jrn-count" id="doc-count" style="margin-bottom:12px"></p>
-<div id="doc-list"></div>
 </div>
-</section>
+</div>
 <div aria-label="Document viewer" aria-modal="true" class="doc-viewer" hidden id="doc-viewer" role="dialog">
 <div class="doc-viewer-bar">
 <span class="doc-viewer-title" id="doc-viewer-title"></span>
@@ -2660,7 +2780,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <section class="tracker" id="expenses">
 <div class="card panel">
 <h2 class="sec-title" data-en="Expense Tracker" data-zh="记账">记账</h2>
-<p class="sec-lede" data-en="Log what you actually spend, day by day — and jot down planned expenses ahead of time to forecast the total against the solo budget of ¥3,216–4,484." data-zh="把实际花销逐笔记下来，也可以先把预计要花的记为计划支出，对照单人预算 ¥3,216–4,484 看预计总计还剩多少。">把实际花销逐笔记下来，也可以先把预计要花的记为计划支出，对照单人预算 ¥3,216–4,484 看预计总计还剩多少。</p>
+<p class="sec-lede" id="exp-lede">把实际花销逐笔记下来，也可以先把预计要花的记为计划支出，对照单人预算 ¥3,216–¥4,484 看预计总计还剩多少。</p>
 <p class="store-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-en="Expenses are stored on this device and browser only — they don't sync to other devices, and clearing browser data will remove them. Export a PDF to keep a backup." data-zh="账目保存在此设备/浏览器中，不会同步到其他设备；清除浏览器数据会一并删掉。导出 PDF 可留一份备份。">账目保存在此设备/浏览器中，不会同步到其他设备；清除浏览器数据会一并删掉。导出 PDF 可留一份备份。</span></p>
 <div class="exp-summary">
 <div class="exp-total-row">
@@ -2672,10 +2792,26 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <span class="exp-stat"><span class="dot actual" aria-hidden="true"></span><span data-en="Actual spent" data-zh="实际支出">实际支出</span><b id="exp-actual">¥0</b></span>
 <span class="exp-stat"><span class="dot planned" aria-hidden="true"></span><span data-en="Planned" data-zh="计划支出">计划支出</span><b id="exp-planned">¥0</b></span>
 </div>
-<div class="budget-track" aria-hidden="true"><div class="budget-fill" id="budget-fill"></div><div class="budget-fill-plan" id="budget-fill-plan"></div><div class="budget-marker" style="left:71.7%"></div></div>
-<div class="budget-scale"><span>¥0</span><span data-en="Low ¥3,216" data-zh="下限 ¥3,216">下限 ¥3,216</span><span data-en="High ¥4,484" data-zh="上限 ¥4,484">上限 ¥4,484</span></div>
+<div class="budget-track" aria-hidden="true"><div class="budget-fill" id="budget-fill"></div><div class="budget-fill-plan" id="budget-fill-plan"></div><div class="budget-marker" id="budget-marker" style="left:71.7%"></div></div>
+<div class="budget-scale"><span>¥0</span><span id="budget-scale-low">下限 ¥3,216</span><span id="budget-scale-high">上限 ¥4,484</span></div>
 <div class="budget-legend"><span><span class="sw actual" aria-hidden="true"></span><span data-en="Actual" data-zh="实际">实际</span></span><span><span class="sw planned" aria-hidden="true"></span><span data-en="Planned (forecast)" data-zh="计划（预计）">计划（预计）</span></span></div>
 <p class="budget-msg" id="budget-msg"></p>
+<div class="budget-edit-row">
+<span class="budget-current" id="budget-current">单人预算 ¥3,216–¥4,484</span>
+<button aria-controls="budget-editor" aria-expanded="false" class="btn-ghost budget-edit-btn" id="budget-edit-toggle" type="button">调整预算</button>
+</div>
+<form class="budget-editor" hidden id="budget-editor" novalidate>
+<p class="budget-editor-hint" data-en="The progress bar, forecast messages and PDF export all follow the budget you set here. It is saved on this device." data-zh="进度条、预计提示与 PDF 导出都会按这里设置的预算计算，并保存在此设备上。">进度条、预计提示与 PDF 导出都会按这里设置的预算计算，并保存在此设备上。</p>
+<div class="budget-editor-grid">
+<div class="field"><label for="budget-low-input" data-en="Budget low (¥)" data-zh="预算下限（¥）">预算下限（¥）</label><div class="amount-wrap"><span class="yen" aria-hidden="true">¥</span><input id="budget-low-input" inputmode="decimal" min="0" step="1" type="number" value="3216"/></div></div>
+<div class="field"><label for="budget-high-input" data-en="Budget high (¥)" data-zh="预算上限（¥）">预算上限（¥）</label><div class="amount-wrap"><span class="yen" aria-hidden="true">¥</span><input id="budget-high-input" inputmode="decimal" min="0" step="1" type="number" value="4484"/></div></div>
+</div>
+<div class="form-actions">
+<button class="btn-primary" id="budget-save" type="submit"><span data-en="Save budget" data-zh="保存预算">保存预算</span></button>
+<button class="btn-ghost" id="budget-reset" type="button"><span data-en="Reset to default" data-zh="恢复默认">恢复默认</span></button>
+<p aria-live="polite" class="form-status" id="budget-edit-status"></p>
+</div>
+</form>
 </div>
 <form class="tracker-form" id="exp-form" novalidate>
 <p class="editing-banner" id="exp-banner">正在编辑这一笔，保存后生效。</p>
@@ -2759,7 +2895,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <section id="sources"><div class="card panel sources"><h2 class="sec-title" data-en="Audit sources &amp; remaining checks" data-zh="复核来源与未确认事项">复核来源与未确认事项</h2><p class="" data-en="Checked 13 Dec 2026: weather, museum no-reservation policy, zoo government listing, Hongyadong lighting, Wulong cart suspension, date-specific trains, theatre address/duration and XiamenAir cutoff have external sources. Rail schedule is not a booking; flights follow tickets. Restaurants, exact prices, hotel room, last shuttles, cableway closure dates, map pins and traffic require local confirmation." data-zh="2026/12/13 复核：天气、博物馆免预约、动物园政府名录、洪崖洞亮灯、武隆出口车停运、日期车次、剧院地址时长及厦航值机截止有外部来源。车次不是购票确认；航空时刻以订单为准。其余餐馆、具体价格、酒店房号、景区末班车、索道检修日期、地图点位及实时交通须现场核实。">2026/12/13 复核：天气、博物馆免预约、动物园政府名录、洪崖洞亮灯、武隆出口车停运、日期车次、剧院地址时长及厦航值机截止有外部来源。车次不是购票确认；航空时刻以订单为准。其余餐馆、具体价格、酒店房号、景区末班车、索道检修日期、地图点位及实时交通须现场核实。</p><ul><li><a href="https://www.weather.com.cn/weather/101040100.shtml" rel="noopener" target="_blank">中国天气网 · 重庆市区 / city forecast</a></li><li><a href="https://www.weather.com.cn/weather/10104310003A.shtml" rel="noopener" target="_blank">中国天气网 · 仙女山 / Fairy Mountain</a></li><li><a href="https://www.weather.com.cn/chongqing/qxxw/12/4893537.shtml" rel="noopener" target="_blank">重庆气象 12/12 雨雪通报 / snow bulletin</a></li><li><a href="https://cqjlp.gov.cn/bmjz/qzfbm_97119/qwhlyw_97727/zwgk_97124/gkml/jczwgk/ggfw/ggwljgml/202608/t20260807_15904141.html" rel="noopener" target="_blank">九龙坡区政府 · 动物园 / zoo listing</a></li><li><a href="https://www.3gmuseum.cn/web/article/1430010139317059584/web/content_1430010139317059584.html" rel="noopener" target="_blank">三峡博物馆 · 免预约 / no reservation</a></li><li><a href="https://www.cqyz.gov.cn/bm_229/qwhlyw/zwgk_97157/jczwgk/xxgk/ggfw_122762/ggwljg_122627/202508/t20250819_14915593.html" rel="noopener" target="_blank">渝中区政府 · 开放时间 / museum hours</a></li><li><a href="https://www.wlkst.com/wlxw/20261008/27995.html" rel="noopener" target="_blank">武隆 · 三桥观光车暂停 / exit shuttle suspension</a></li><li><a href="https://cqwl.gov.cn/bmjz_sites/bm/wlw/zwgk_98942/zfxxgkml/jczwgkzl/ggwhfwly/ggfw/ggwljgmd/202601/t20260104_15286062.html" rel="noopener" target="_blank">武隆区政府 · 门票名录 / attraction base fares</a></li><li><a href="https://huoche.qunar.com/train/tickets/chongqingdong-to-wulongnan/2026-12-18" rel="noopener" target="_blank">12/18 去程车次 / outbound rail</a></li><li><a href="https://huoche.qunar.com/train/tickets/wulongnan-to-chongqingdong/2026-12-18" rel="noopener" target="_blank">12/18 返程车次 / return rail</a></li><li><a href="https://www.12306.cn/" rel="noopener" target="_blank">12306 官方购票 / official rail booking</a></li><li><a href="https://cdn-mfemas.xiamenair.com/cms_mobile/trans-regulations/chengji.html" rel="noopener" target="_blank">厦航 · 值机截止 / check-in cutoff</a></li><li><a href="https://www.chongqing1949.asia/zh/cn/" rel="noopener" target="_blank">重庆1949 · 位置与时长 / venue and duration</a></li><li><a href="https://cqrb.cn/shishi/2026-10-18/2798711_pc.html" rel="noopener" target="_blank">重庆日报 · 洪崖洞亮灯 / lights</a></li><li><a href="https://travelnews.qunar.com/qa_strategy/chongqing-nanbinlu-citywalk-travel-guide" rel="noopener" target="_blank">南滨路路线参考 / south bank route</a></li><li><a href="https://flights.ctrip.com/international/Schedule/ckg-xmn.html" rel="noopener" target="_blank">航班参考 / return flight schedule</a></li><li><a href="https://travelnews.qunar.com/qa_strategy/chongqing-wulong-one-day-travel-guide" rel="noopener" target="_blank">武隆接驳与游览参考 / shuttle and visit estimates</a></li><li><a href="https://www.ccqctg.com/web/column/1356290314453135360/web/content_1356290314453135360.html" rel="noopener" target="_blank">重庆文化旅游官网 · 洪崖洞 / Hongyadong</a></li><li><a href="https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202407/t20240730_13440323.html" rel="noopener" target="_blank">重庆市城市管理局 · 动物园大熊猫 / zoo pandas</a></li><li><a href="https://dfz.cq.gov.cn/zqlswh/fjms_417821/202311/t20231102_12510983.html" rel="noopener" target="_blank">重庆市地方志办公室 · 武隆天生三桥 / Three Natural Bridges</a></li><li><a href="https://cq.gov.cn/sy/lb/202305/t20230523_11987267.html" rel="noopener" target="_blank">重庆市人民政府网 · 下浩里 / Xiahaoli</a></li><li><a href="https://www.cqyz.gov.cn/zjyz/lyyz/rmdkd/202202/t20220215_10397629.html" rel="noopener" target="_blank">渝中区政府 · 山城巷 / Shancheng Lane</a></li><li><a href="http://whlyw.cq.gov.cn/zjwl/yzq/cqwlzy/zqwwzy/202405/t20240514_13203775.html" rel="noopener" target="_blank">重庆市文化旅游委 · 人民大礼堂 / Great Hall</a></li><li><a href="https://news.cqnews.net/1/detail/1081156407742357504/web/content_1081156407742357504.html" rel="noopener" target="_blank">华龙网 · 《重庆·1949》/ Chongqing 1949</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Chongqing_Skyline_At_Night.png" rel="noopener" target="_blank">Wikimedia Commons · 头图 / hero photo (Maple Doctor, CC BY-SA 4.0)</a></li></ul></div></section>
 </main>
 <footer>
-<div class="wrap" data-en="Pandas, Snowy Karsts, Neon Skylines &amp; Spicy Hotpot · Xiamen → Chongqing · 16–19 Dec 2026 · Verified 12 Dec 2026" data-zh="渝冬之旅 · 厦门 → 重庆 · 2026 年 12 月 16–19 日 · 信息核对于 2026 年 12 月 13 日">渝冬之旅 · 厦门 → 重庆 · 2026 年 12 月 16–19 日 · 信息核对于 2026 年 12 月 13 日</div>
+<div class="wrap" data-en="Lanterns on the Cliff, Bridges in the Mist · Xiamen → Chongqing · 16–19 Dec 2026 · Verified 12 Dec 2026" data-zh="渝冬之旅 · 厦门 → 重庆 · 2026 年 12 月 16–19 日 · 信息核对于 2026 年 12 月 13 日">渝冬之旅 · 厦门 → 重庆 · 2026 年 12 月 16–19 日 · 信息核对于 2026 年 12 月 13 日</div>
 </footer>
 <!-- ================= BOTTOM NAV ================= -->
 <nav aria-label="Sections" class="bottomnav">
@@ -2782,7 +2918,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
             el.textContent = (lang === 'en') ? el.getAttribute('data-en') : el.getAttribute('data-zh');
           }
           document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
-          document.title = lang === "en" ? "Winter in Chongqing" : "渝冬之旅";
+          document.title = (lang === 'en') ? 'Lanterns on the Cliff, Bridges in the Mist · Chongqing, 16–19 Dec 2026' : '渝冬之旅';
           btnZh.classList.toggle('on', lang !== 'en');
           btnEn.classList.toggle('on', lang === 'en');
           btnZh.setAttribute('aria-pressed', lang !== 'en' ? 'true' : 'false');
@@ -3082,7 +3218,22 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
      in-memory if storage is unavailable. */
   var EXP_KEY = 'cq-trip-expenses-v1';
   var JRN_KEY = 'cq-trip-journal-v1';
-  var BUDGET_LOW = 3216, BUDGET_HIGH = 4484;
+  var BUDGET_KEY = 'cq-trip-budget-v1';
+  var BUDGET_DEFAULT_LOW = 3216, BUDGET_DEFAULT_HIGH = 4484;
+  function validBudget(low, high) {
+    return isFinite(low) && isFinite(high) && low > 0 && high >= low && high <= 10000000;
+  }
+  function loadBudget() {
+    try {
+      var raw = window.localStorage.getItem(BUDGET_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (data && validBudget(+data.low, +data.high))
+        return { low: +data.low, high: +data.high };
+    } catch (e) { /* fall through to the default range */ }
+    return { low: BUDGET_DEFAULT_LOW, high: BUDGET_DEFAULT_HIGH };
+  }
+  var budgetRange = loadBudget();
+  var BUDGET_LOW = budgetRange.low, BUDGET_HIGH = budgetRange.high;
   var DAY_ORDER = ['pre', 'd1', 'd2', 'd3', 'd4'];
   var CAT_ORDER = ['transport', 'lodging', 'food', 'tickets', 'shopping', 'other'];
 
@@ -3132,7 +3283,13 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       },
       docQuotaErr: '浏览器存储空间已满，这份文档只保留在当前页面，刷新后会消失。删掉几份旧文档或日记照片后再试。',
       docShrunk: '已添加（为腾出空间，图片缩小了一些）。',
-      emptyDoc: '还没有文档。先把机票和酒店确认截图加进来吧。',
+      emptyDoc: '还没有文档。点「添加」，先把机票和酒店确认截图加进来吧。',
+      docSearchPh: '搜索票据名称，如：机票、酒店、1949',
+      docSearchLabel: '搜索文档', docSearchClear: '清除搜索',
+      docNoMatch: function (q) {
+        return '没有名称包含「' + q + '」的文档。换个关键词，或清除搜索看全部。';
+      },
+      countDocMatch: function (n, total) { return '显示 ' + n + ' / 共 ' + total + ' 份'; },
       countDoc: function (n, size) { return '共 ' + n + ' 份 · 约 ' + size; },
       docView: '查看', docOpenPdf: '打开 PDF', docDownload: '下载', docClose: '关闭',
       count: function (n, pct) { return '共 ' + n + ' 笔 · 占预算上限的 ' + pct + '%'; },
@@ -3146,6 +3303,15 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       budgetBelowF: function (a, b) { return '按预计总计，距预算下限还差 ' + a + '，距上限 ' + b + '。'; },
       budgetWithinF: function (a) { return '按预计总计，已进入预算区间，距上限还剩 ' + a + '。'; },
       budgetOverF: function (a) { return '按预计总计，将超出预算上限 ' + a + '。'; },
+      budgetAdjust: '调整预算', budgetClose: '收起',
+      budgetCurrent: function (range) { return '单人预算 ' + range; },
+      budgetLede: function (range) {
+        return '把实际花销逐笔记下来，也可以先把预计要花的记为计划支出，对照单人预算 ' + range + ' 看预计总计还剩多少。';
+      },
+      budgetSaved: '预算已更新。',
+      budgetResetDone: '已恢复默认预算 ¥3,216–¥4,484。',
+      budgetErr: '请输入大于 0 的下限和上限，且上限不能低于下限。',
+      budgetSaveErr: '无法保存到浏览器，预算调整仅保留在当前页面。',
       weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
     },
     en: {
@@ -3196,7 +3362,13 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       },
       docQuotaErr: 'Browser storage is full, so this document only lasts while this page is open. Delete a few older documents or journal photos and try again.',
       docShrunk: 'Added (the image was shrunk a little to fit).',
-      emptyDoc: 'No documents yet. Add your flight and hotel confirmations first.',
+      emptyDoc: 'No documents yet. Tap “Add” to put your flight and hotel confirmations here first.',
+      docSearchPh: 'Search by label — e.g. flight, hotel, 1949',
+      docSearchLabel: 'Search documents', docSearchClear: 'Clear search',
+      docNoMatch: function (q) {
+        return 'No documents match “' + q + '”. Try another keyword, or clear the search to see them all.';
+      },
+      countDocMatch: function (n, total) { return 'Showing ' + n + ' of ' + total; },
       countDoc: function (n, size) {
         return n + (n === 1 ? ' document' : ' documents') + ' · about ' + size;
       },
@@ -3213,6 +3385,15 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       budgetBelowF: function (a, b) { return 'Forecast total is ' + a + ' below the budget low end, ' + b + ' below the high end.'; },
       budgetWithinF: function (a) { return 'Forecast total sits within the budget range — ' + a + ' left to the high end.'; },
       budgetOverF: function (a) { return 'Forecast total runs ' + a + ' over the budget high end.'; },
+      budgetAdjust: 'Adjust budget', budgetClose: 'Close',
+      budgetCurrent: function (range) { return 'Solo budget ' + range; },
+      budgetLede: function (range) {
+        return 'Log what you actually spend, day by day — and jot down planned expenses ahead of time to forecast the total against the solo budget of ' + range + '.';
+      },
+      budgetSaved: 'Budget updated.',
+      budgetResetDone: 'Budget reset to the default ¥3,216–¥4,484.',
+      budgetErr: 'Enter a low and high above ¥0, with the high at least the low.',
+      budgetSaveErr: 'Could not save to the browser — the adjusted budget only lasts while this page is open.',
       weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     }
@@ -3297,7 +3478,10 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       expBanner = $('exp-banner'), expAmountLabel = $('exp-amount-label'),
       expTypeHint = $('exp-type-hint'),
       expTypeActualBtn = $('exp-type-actual'), expTypePlannedBtn = $('exp-type-planned'),
-      expExport = $('exp-export'), expExportStatus = $('exp-export-status');
+      expExport = $('exp-export'), expExportStatus = $('exp-export-status'),
+      budgetEditToggle = $('budget-edit-toggle'), budgetEditor = $('budget-editor'),
+      budgetLowInput = $('budget-low-input'), budgetHighInput = $('budget-high-input'),
+      budgetReset = $('budget-reset'), budgetEditStatus = $('budget-edit-status');
   function isPlanned(e) { return e.type === 'planned'; }
   function refreshExpFormLabels() {
     var planned = expType === 'planned';
@@ -3319,6 +3503,54 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
   }
   expTypeActualBtn.addEventListener('click', function () { setExpType('actual'); });
   expTypePlannedBtn.addEventListener('click', function () { setExpType('planned'); });
+
+  /* Adjustable budget range: persisted on this device; the progress
+     bar, forecast messages and PDF export all read BUDGET_LOW/HIGH. */
+  function syncBudgetInputs() {
+    budgetLowInput.value = BUDGET_LOW;
+    budgetHighInput.value = BUDGET_HIGH;
+  }
+  function setBudgetEditorOpen(open) {
+    budgetEditor.hidden = !open;
+    budgetEditToggle.setAttribute('aria-expanded', String(open));
+    budgetEditToggle.textContent = open ? t().budgetClose : t().budgetAdjust;
+    if (open) { syncBudgetInputs(); setStatus(budgetEditStatus, ''); }
+  }
+  budgetEditToggle.addEventListener('click', function () {
+    setBudgetEditorOpen(budgetEditor.hidden);
+    if (!budgetEditor.hidden) budgetLowInput.focus();
+  });
+  function persistBudget() {
+    try {
+      if (BUDGET_LOW === BUDGET_DEFAULT_LOW && BUDGET_HIGH === BUDGET_DEFAULT_HIGH)
+        window.localStorage.removeItem(BUDGET_KEY);
+      else
+        window.localStorage.setItem(BUDGET_KEY,
+          JSON.stringify({ low: BUDGET_LOW, high: BUDGET_HIGH }));
+      return true;
+    } catch (e) { return false; }
+  }
+  budgetEditor.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var low = Math.round(parseFloat(budgetLowInput.value) * 100) / 100;
+    var high = Math.round(parseFloat(budgetHighInput.value) * 100) / 100;
+    if (!validBudget(low, high)) {
+      setStatus(budgetEditStatus, t().budgetErr, true);
+      (isFinite(low) && low > 0 ? budgetHighInput : budgetLowInput).focus();
+      return;
+    }
+    BUDGET_LOW = low; BUDGET_HIGH = high;
+    var ok = persistBudget();
+    renderExpenses();
+    setStatus(budgetEditStatus, ok ? t().budgetSaved : t().budgetSaveErr, !ok);
+  });
+  budgetReset.addEventListener('click', function () {
+    BUDGET_LOW = BUDGET_DEFAULT_LOW; BUDGET_HIGH = BUDGET_DEFAULT_HIGH;
+    var ok = persistBudget();
+    syncBudgetInputs();
+    renderExpenses();
+    setStatus(budgetEditStatus, ok ? t().budgetResetDone : t().budgetSaveErr, !ok);
+  });
 
   function defaultDay() {
     var today = todayISO();
@@ -3395,6 +3627,18 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       msg = (f ? t().budgetWithinF : t().budgetWithin)(money(BUDGET_HIGH - forecast));
     else msg = (f ? t().budgetOverF : t().budgetOver)(money(forecast - BUDGET_HIGH));
     $('budget-msg').textContent = msg;
+    var budgetRangeText = money(BUDGET_LOW) + '–' + money(BUDGET_HIGH);
+    $('exp-lede').textContent = t().budgetLede(budgetRangeText);
+    $('budget-current').textContent = t().budgetCurrent(budgetRangeText);
+    $('budget-scale-low').textContent =
+      (lang() === 'en' ? 'Low ' : '下限 ') + money(BUDGET_LOW);
+    $('budget-scale-high').textContent =
+      (lang() === 'en' ? 'High ' : '上限 ') + money(BUDGET_HIGH);
+    $('budget-marker').style.left =
+      Math.min(BUDGET_LOW / BUDGET_HIGH * 100, 100) + '%';
+    budgetEditToggle.textContent =
+      budgetEditor.hidden ? t().budgetAdjust : t().budgetClose;
+    if (budgetEditor.hidden) syncBudgetInputs();
 
     function tiles(containerId, order, sums, labels) {
       var box = $(containerId);
@@ -3976,7 +4220,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     y += 104;
     ctx.font = '30px ' + SANS;
     wrapCanvasText(ctx, en
-      ? 'Pandas, Snowy Karsts, Neon Skylines & Spicy Hotpot'
+      ? 'Lanterns on the Cliff, Bridges in the Mist'
       : '渝冬之旅：灯火、熊猫与冬日山野', CW).forEach(function (line) {
       draw(line, M, y, '30px ' + SANS, MUTED);
       y += 44;
@@ -4161,7 +4405,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     y += 52;
     draw(en ? 'Expenses' : '记账', M, y, '900 72px ' + SERIF, INK);
     y += 104;
-    draw(en ? 'Pandas, Snowy Karsts, Neon Skylines & Spicy Hotpot'
+    draw(en ? 'Lanterns on the Cliff, Bridges in the Mist'
             : '渝冬之旅：灯火、熊猫与冬日山野',
       M, y, '30px ' + SANS, MUTED);
     y += 50;
@@ -4223,7 +4467,8 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     ctx.fillRect(markerX - 1.5, y - 7, 3, barH + 14);
     y += barH + 14;
     draw('¥0', M, y, '24px ' + SANS, MUTED);
-    draw((en ? 'Low ' : '下限 ') + money(BUDGET_LOW), markerX, y,
+    var lowLabelX = Math.max(M + 96, Math.min(markerX, M + CW - 210));
+    draw((en ? 'Low ' : '下限 ') + money(BUDGET_LOW), lowLabelX, y,
       '24px ' + SANS, MUTED, 'center');
     draw((en ? 'High ' : '上限 ') + money(BUDGET_HIGH), M + CW, y,
       '24px ' + SANS, MUTED, 'right');
@@ -4351,12 +4596,17 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
   });
   var docConfirmId = null, docConfirmTimer = null;
   var docPending = null, docBusy = false;
+  var docQuery = '';
   var docForm = $('doc-form'), docLabel = $('doc-label'), docFile = $('doc-file'),
       docFileBtnText = $('doc-file-btn-text'), docPreview = $('doc-preview'),
       docPreviewImg = $('doc-preview-img'), docPreviewPdf = $('doc-preview-pdf'),
       docPreviewName = $('doc-preview-name'), docPreviewMeta = $('doc-preview-meta'),
       docFileRemove = $('doc-file-remove'), docSubmit = $('doc-submit'),
       docStatus = $('doc-status'), docCount = $('doc-count'),
+      docSearch = $('doc-search'), docSearchClear = $('doc-search-clear'),
+      docAddOpen = $('doc-add-open'), docAddModal = $('doc-add-modal'),
+      docAddSheet = $('doc-add-sheet'), docAddClose = $('doc-add-close'),
+      docAddCancel = $('doc-add-cancel'), docListStatus = $('doc-list-status'),
       docViewer = $('doc-viewer'), docViewerTitle = $('doc-viewer-title'),
       docViewerImg = $('doc-viewer-img'), docViewerDownload = $('doc-viewer-download'),
       docViewerClose = $('doc-viewer-close');
@@ -4452,6 +4702,52 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     });
   });
 
+  /* Add-document form: hidden until 添加 is pressed, then it pops
+     up as a modal sheet. Cancel / close / backdrop / Escape discard
+     the draft; a successful add closes it and reports in the card. */
+  function openDocAdd() {
+    setStatus(docListStatus, '');
+    docAddModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    docAddSheet.focus();
+  }
+  function hideDocAdd() {
+    docAddModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function closeDocAdd() {
+    if (docBusy || docAddModal.hidden) return;
+    docLabel.value = '';
+    clearDocPending();
+    setStatus(docStatus, '');
+    hideDocAdd();
+    docAddOpen.focus();
+  }
+  docAddOpen.addEventListener('click', openDocAdd);
+  docAddClose.addEventListener('click', closeDocAdd);
+  docAddCancel.addEventListener('click', closeDocAdd);
+  docAddModal.addEventListener('click', function (ev) {
+    if (ev.target === docAddModal) closeDocAdd();
+  });
+  docAddModal.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { ev.preventDefault(); closeDocAdd(); return; }
+    if (ev.key !== 'Tab') return;
+    var focusables = docAddSheet.querySelectorAll(
+      'button:not([disabled]), input:not([disabled])');
+    var list = Array.prototype.filter.call(focusables, function (el) {
+      return el.offsetParent !== null || el === document.activeElement;
+    });
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    if (list.indexOf(document.activeElement) === -1) {
+      ev.preventDefault(); (ev.shiftKey ? last : first).focus();
+    } else if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault(); first.focus();
+    }
+  });
+
   function openDocViewer(d) {
     docViewerTitle.textContent = d.label;
     docViewerImg.src = d.data;
@@ -4507,14 +4803,26 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     var totalBytes = docs.reduce(function (sum, d) {
       return sum + d.data.length * 3 / 4;
     }, 0);
-    docCount.textContent = docs.length
-      ? t().countDoc(docs.length, fileSizeLabel(totalBytes)) : '';
+    /* Search filters by label, case-insensitive; every word in the
+       query must appear, so “hotel 1949” narrows rather than widens. */
+    var terms = docQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var visible = terms.length ? docs.filter(function (d) {
+      var label = d.label.toLowerCase();
+      return terms.every(function (term) { return label.indexOf(term) !== -1; });
+    }) : docs;
+    docCount.textContent = !docs.length ? ''
+      : terms.length ? t().countDocMatch(visible.length, docs.length)
+      : t().countDoc(docs.length, fileSizeLabel(totalBytes));
     if (!docs.length) {
       list.appendChild(make('p', 'empty-note', t().emptyDoc));
       return;
     }
+    if (!visible.length) {
+      list.appendChild(make('p', 'empty-note', t().docNoMatch(docQuery.trim())));
+      return;
+    }
     var grid = make('div', 'doc-grid');
-    docs.forEach(function (d) {
+    visible.forEach(function (d) {
       var card = make('article', 'doc-card');
       var open = make('button', 'doc-open');
       open.type = 'button';
@@ -4565,7 +4873,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
         docs = docs.filter(function (x) { return x.id !== d.id; });
         var ok = save(DOC_KEY, docs);
         renderDocs();
-        setStatus(docStatus, ok ? t().deleted : t().storageErr, !ok);
+        setStatus(docListStatus, ok ? t().deleted : t().storageErr, !ok);
       });
       foot.appendChild(delBtn);
       card.appendChild(foot);
@@ -4573,6 +4881,28 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     });
     list.appendChild(grid);
   }
+
+  function clearDocSearch(refocus) {
+    docQuery = '';
+    docSearch.value = '';
+    docSearchClear.hidden = true;
+    renderDocs();
+    if (refocus) docSearch.focus();
+  }
+  docSearch.addEventListener('input', function () {
+    docQuery = docSearch.value;
+    docSearchClear.hidden = !docSearch.value;
+    renderDocs();
+  });
+  docSearch.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && docSearch.value) {
+      ev.preventDefault();
+      clearDocSearch(true);
+    }
+  });
+  docSearchClear.addEventListener('click', function () {
+    clearDocSearch(true);
+  });
 
   docForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -4601,11 +4931,16 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       docSubmit.disabled = false;
       docLabel.value = '';
       clearDocPending();
-      renderDocs();
-      if (result === 'ok') setStatus(docStatus, t().docAdded, false);
-      else if (result === 'shrunk') setStatus(docStatus, t().docShrunk, false);
-      else if (result === 'quota') setStatus(docStatus, t().docQuotaErr, true);
-      else setStatus(docStatus, t().storageErr, true);
+      setStatus(docStatus, '');
+      /* Clear any search so the document just added is visible. */
+      clearDocSearch(false);
+      var wasOpen = !docAddModal.hidden;
+      hideDocAdd();
+      if (result === 'ok') setStatus(docListStatus, t().docAdded, false);
+      else if (result === 'shrunk') setStatus(docListStatus, t().docShrunk, false);
+      else if (result === 'quota') setStatus(docListStatus, t().docQuotaErr, true);
+      else setStatus(docListStatus, t().storageErr, true);
+      if (wasOpen) docAddOpen.focus();
     });
   });
 
@@ -4616,6 +4951,10 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     jrnTitle.placeholder = t().jrnTitlePh;
     jrnBody.placeholder = t().jrnBodyPh;
     docLabel.placeholder = t().docLabelPh;
+    docSearch.placeholder = t().docSearchPh;
+    docSearch.setAttribute('aria-label', t().docSearchLabel);
+    docSearchClear.setAttribute('aria-label', t().docSearchClear);
+    docAddClose.setAttribute('aria-label', t().docClose);
     refreshExpFormLabels();
     jrnSubmit.textContent = jrnEditingId ? t().save : t().addJrn;
     docSubmit.textContent = t().docAdd;
@@ -4625,7 +4964,9 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     setStatus(jrnStatus, '');
     setStatus(jrnExportStatus, '');
     setStatus(expExportStatus, '');
+    setStatus(budgetEditStatus, '');
     setStatus(docStatus, '');
+    setStatus(docListStatus, '');
     updateJrnPhotoUI();
     updateDocPreviewUI();
     renderExpenses();
@@ -4827,7 +5168,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 (function () {
   /* Dashboard: current / next activity from the itinerary timelines,
      live weather (Open-Meteo, no key). All times are Asia/Shanghai. */
-  var SCHEDULE = [[1,"2026-12-16","11:25","14:10","乘 CA4566 飞抵重庆江北机场 T3","CA4566 to Chongqing Jiangbei T3"],[1,"2026-12-16","14:10","15:45","机场 → 酒店，办理入住","Airport → hotel, check in"],[1,"2026-12-16","15:45","16:20","晚午餐：八一好吃街","Late lunch: Bayi Food Street"],[1,"2026-12-16","16:20","17:25","解放碑 + 八一好吃街","Jiefangbei + Bayi Food Street"],[1,"2026-12-16","17:25","18:00","休息 / 延误缓冲","Rest / delay buffer"],[1,"2026-12-16","18:00","18:25","步行至洪崖洞 / 戴家巷","Walk to Hongyadong / Daijia Lane"],[1,"2026-12-16","18:25","19:15","洪崖洞夜景","Hongyadong night view"],[1,"2026-12-16","19:15","20:20","千厮门大桥 / 大剧院机位（可选）","Qiansimen Bridge / Grand Theatre viewpoint (optional)"],[1,"2026-12-16","20:20","21:50","解放碑火锅","Jiefangbei hotpot"],[1,"2026-12-16","21:50","22:15","回酒店","Return to hotel"],[2,"2026-12-17","06:55","07:25","早餐：酒店附近小面、豆浆、包子","Breakfast near the hotel: noodles, soy milk, buns"],[2,"2026-12-17","07:25","08:15","小什字 → 重庆动物园（地铁）","Xiaoshizi → Chongqing Zoo (metro)"],[2,"2026-12-17","08:15","11:40","动物园：熊猫优先","Zoo: pandas first"],[2,"2026-12-17","11:40","12:30","午餐：动物园附近","Lunch near zoo"],[2,"2026-12-17","12:30","13:35","动物园 → 曾家岩（2 号线）","Zoo → Zengjiayan (Line 2)"],[2,"2026-12-17","13:35","13:50","人民大礼堂外观","Great Hall exterior"],[2,"2026-12-17","13:50","15:25","三峡博物馆","Three Gorges Museum"],[2,"2026-12-17","15:25","16:10","博物馆 → 龙门浩","Museum → Longmenhao"],[2,"2026-12-17","16:10","17:00","龙门浩老街","Longmenhao Old Street"],[2,"2026-12-17","17:00","18:00","下浩里","Xiahaoli"],[2,"2026-12-17","18:00","19:00","钟楼广场（可选）","Bell Tower Square (optional)"],[2,"2026-12-17","19:00","20:00","南滨路晚餐","Nanbin Road dinner"],[2,"2026-12-17","20:00","20:45","打车回酒店","Taxi back to hotel"],[3,"2026-12-18","06:15","06:35","早餐 / 轻装","Breakfast / light bag"],[3,"2026-12-18","06:35","07:30","酒店 → 重庆东站","Hotel → Chongqing East"],[3,"2026-12-18","08:08","08:43","G2427 重庆东 → 武隆南","G2427 Chongqing East → Wulong South"],[3,"2026-12-18","08:43","10:25","武隆南 → 游客中心 → 三桥入口","Wulong South → visitor centre → Bridges"],[3,"2026-12-18","10:25","13:25","天生三桥（主线）","Three Natural Bridges (core)"],[3,"2026-12-18","13:25","14:10","返游客中心 / 简餐 / 决策","Visitor centre / quick lunch / decision"],[3,"2026-12-18","14:10","14:30","地缝入口（仅条件满足）","Gorge entrance (conditional)"],[3,"2026-12-18","14:30","15:50","龙水峡地缝（可选）","Longshui Gorge (optional)"],[3,"2026-12-18","15:50","17:30","返游客中心 → 武隆南站","Return to visitor centre → Wulong South"],[3,"2026-12-18","18:30","19:22","C6398 武隆南 → 重庆东","C6398 Wulong South → Chongqing East"],[3,"2026-12-18","19:22","20:35","重庆东 → 酒店","Chongqing East → hotel"],[3,"2026-12-18","20:35","21:15","简餐 / 休息","Light dinner / rest"],[4,"2026-12-19","07:45","08:25","早餐 / 退房寄存","Breakfast / checkout & storage"],[4,"2026-12-19","08:25","09:25","步行 + 十八梯","Walk + Shibati"],[4,"2026-12-19","09:25","10:05","山城巷（可选短线）","Shancheng Lane (optional short route)"],[4,"2026-12-19","10:05","11:15","较场口 / 七星岗 → 磁器口","Jiaochangkou / Qixinggang → Ciqikou"],[4,"2026-12-19","11:15","12:15","磁器口 + 伴手礼","Ciqikou + gifts"],[4,"2026-12-19","12:15","12:55","午餐","Lunch"],[4,"2026-12-19","12:55","13:15","前往剧院 / 取票","Walk to theatre / collect ticket"],[4,"2026-12-19","14:00","15:15","《重庆1949》已购演出","Booked Chongqing 1949 show"],[4,"2026-12-19","15:15","16:30","散场 → 酒店","Exit → hotel"],[4,"2026-12-19","16:30","16:45","取行李 / 出发","Collect bags / depart"],[4,"2026-12-19","16:45","18:00","酒店 → 江北 T3A","Hotel → Jiangbei T3A"],[4,"2026-12-19","18:00","19:25","值机、托运、安检、登机口","Check-in, bags, security, gate"],[4,"2026-12-19","20:10","22:30","MF8424 返回厦门","MF8424 back to Xiamen"]];
+  var SCHEDULE = [[1,"2026-12-16","09:25","11:25","厦门高崎 T4 值机、托运与安检","Xiamen Gaoqi T4 check-in, bags & security"],[1,"2026-12-16","11:25","14:10","乘 CA4566 飞抵重庆江北机场 T3","CA4566 to Chongqing Jiangbei T3"],[1,"2026-12-16","14:10","15:45","机场 → 酒店，办理入住","Airport → hotel, check in"],[1,"2026-12-16","15:45","16:20","晚午餐：八一好吃街","Late lunch: Bayi Food Street"],[1,"2026-12-16","16:20","17:25","解放碑 + 八一好吃街","Jiefangbei + Bayi Food Street"],[1,"2026-12-16","17:25","18:00","休息 / 延误缓冲","Rest / delay buffer"],[1,"2026-12-16","18:00","18:25","步行至洪崖洞 / 戴家巷","Walk to Hongyadong / Daijia Lane"],[1,"2026-12-16","18:25","19:15","洪崖洞夜景","Hongyadong night view"],[1,"2026-12-16","19:15","20:20","千厮门大桥 / 大剧院机位（可选）","Qiansimen Bridge / Grand Theatre viewpoint (optional)"],[1,"2026-12-16","20:20","21:50","解放碑火锅","Jiefangbei hotpot"],[1,"2026-12-16","21:50","22:15","回酒店","Return to hotel"],[2,"2026-12-17","06:55","07:25","早餐：酒店附近小面、豆浆、包子","Breakfast near the hotel: noodles, soy milk, buns"],[2,"2026-12-17","07:25","08:15","小什字 → 重庆动物园（地铁）","Xiaoshizi → Chongqing Zoo (metro)"],[2,"2026-12-17","08:15","11:40","动物园：熊猫优先","Zoo: pandas first"],[2,"2026-12-17","11:40","12:30","午餐：动物园附近","Lunch near zoo"],[2,"2026-12-17","12:30","13:35","动物园 → 曾家岩（2 号线）","Zoo → Zengjiayan (Line 2)"],[2,"2026-12-17","13:35","13:50","人民大礼堂外观","Great Hall exterior"],[2,"2026-12-17","13:50","15:25","三峡博物馆","Three Gorges Museum"],[2,"2026-12-17","15:25","16:10","博物馆 → 龙门浩","Museum → Longmenhao"],[2,"2026-12-17","16:10","17:00","龙门浩老街","Longmenhao Old Street"],[2,"2026-12-17","17:00","18:00","下浩里","Xiahaoli"],[2,"2026-12-17","18:00","19:00","钟楼广场（可选）","Bell Tower Square (optional)"],[2,"2026-12-17","19:00","20:00","南滨路晚餐","Nanbin Road dinner"],[2,"2026-12-17","20:00","20:45","打车回酒店","Taxi back to hotel"],[3,"2026-12-18","06:15","06:35","早餐 / 轻装","Breakfast / light bag"],[3,"2026-12-18","06:35","07:30","酒店 → 重庆东站","Hotel → Chongqing East"],[3,"2026-12-18","08:08","08:43","G2427 重庆东 → 武隆南","G2427 Chongqing East → Wulong South"],[3,"2026-12-18","08:43","10:25","武隆南 → 游客中心 → 三桥入口","Wulong South → visitor centre → Bridges"],[3,"2026-12-18","10:25","13:25","天生三桥（主线）","Three Natural Bridges (core)"],[3,"2026-12-18","13:25","14:10","返游客中心 / 简餐 / 决策","Visitor centre / quick lunch / decision"],[3,"2026-12-18","14:10","14:30","地缝入口（仅条件满足）","Gorge entrance (conditional)"],[3,"2026-12-18","14:30","15:50","龙水峡地缝（可选）","Longshui Gorge (optional)"],[3,"2026-12-18","15:50","17:30","返游客中心 → 武隆南站","Return to visitor centre → Wulong South"],[3,"2026-12-18","18:30","19:22","C6398 武隆南 → 重庆东","C6398 Wulong South → Chongqing East"],[3,"2026-12-18","19:22","20:35","重庆东 → 酒店","Chongqing East → hotel"],[3,"2026-12-18","20:35","21:15","简餐 / 休息","Light dinner / rest"],[4,"2026-12-19","07:45","08:25","早餐 / 退房寄存","Breakfast / checkout & storage"],[4,"2026-12-19","08:25","09:25","步行 + 十八梯","Walk + Shibati"],[4,"2026-12-19","09:25","10:05","山城巷（可选短线）","Shancheng Lane (optional short route)"],[4,"2026-12-19","10:05","11:15","较场口 / 七星岗 → 磁器口","Jiaochangkou / Qixinggang → Ciqikou"],[4,"2026-12-19","11:15","12:15","磁器口 + 伴手礼","Ciqikou + gifts"],[4,"2026-12-19","12:15","12:55","午餐","Lunch"],[4,"2026-12-19","12:55","13:15","前往剧院 / 取票","Walk to theatre / collect ticket"],[4,"2026-12-19","14:00","15:15","《重庆1949》已购演出","Booked Chongqing 1949 show"],[4,"2026-12-19","15:15","16:30","散场 → 酒店","Exit → hotel"],[4,"2026-12-19","16:30","16:45","取行李 / 出发","Collect bags / depart"],[4,"2026-12-19","16:45","18:00","酒店 → 江北 T3A","Hotel → Jiangbei T3A"],[4,"2026-12-19","18:00","19:25","值机、托运、安检、登机口","Check-in, bags, security, gate"],[4,"2026-12-19","20:10","22:30","MF8424 返回厦门","MF8424 back to Xiamen"]];
   var DAY_COLORS = ['var(--d1)', 'var(--d2)', 'var(--d3)', 'var(--d4)'];
   var DAY_DATES = ['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'];
   function $(id) { return document.getElementById(id); }
@@ -5145,6 +5486,160 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
   }
   $('home-wx-retry').addEventListener('click', function () { fetchWeather(true); });
 
+  /* ---------- day-card hour-by-hour weather (Open-Meteo) ----------
+     Days 1/2/4 use Chongqing, Day 3 uses Wulong. The static text in
+     each card is the bilingual fallback if the fetch fails. */
+  var dayWxState = 'idle'; /* idle | loading | ok | error */
+  var dayWxData = {};      /* date -> {code, high, low, precip, hours} */
+  var dayWxAt = 0, dayWxAtLabel = '';
+  function renderDayHourly(box, date, hours) {
+    if (!hours || !hours.length) { box.hidden = true; box.innerHTML = ''; return; }
+    var nowH = date === shanghaiToday() ? shanghaiHour() : -1;
+    var keepScroll = box.scrollLeft, hadContent = !!box.innerHTML;
+    box.innerHTML = hours.map(function (h) {
+      var info = WMO[h.code] || WMO[3], kind = info[2];
+      if (kind === 'sun' && (h.hour < 6 || h.hour >= 19)) kind = 'moon';
+      var cond = lang() === 'en' ? info[1] : info[0];
+      var precip = h.precip == null ? '—' : Math.round(h.precip) + '%';
+      return '<span class="wx-hour' + (h.hour === nowH ? ' now' : '') +
+        '" title="' + cond + '"><span class="h-time">' +
+        (h.hour === nowH ? L('现在', 'Now') : pad(h.hour) + ':00') +
+        '</span><span class="h-icon" aria-hidden="true">' + wxIcon(kind) +
+        '</span><span class="h-temp">' +
+        (h.temp == null ? '—' : Math.round(h.temp) + '°') +
+        '</span><span class="h-precip">' +
+        L('降水 ', 'Rain ') + precip + '</span></span>';
+    }).join('');
+    box.hidden = false;
+    if (hadContent) { box.scrollLeft = keepScroll; return; }
+    var nowEl = box.querySelector('.wx-hour.now');
+    box.scrollLeft = nowEl
+      ? Math.max(0, nowEl.offsetLeft - box.clientWidth / 2 + 30) : 0;
+  }
+  function renderDayWeather() {
+    for (var day = 1; day <= 4; day++) {
+      var root = document.querySelector('[data-day-wx="' + day + '"]');
+      if (!root) continue;
+      var date = DAY_DATES[day - 1], d = dayWxData[date];
+      var icon = root.querySelector('[data-wx-icon]');
+      var cond = root.querySelector('[data-wx-cond]');
+      var temps = root.querySelector('[data-wx-temps]');
+      var note = root.querySelector('[data-wx-note]');
+      var hourly = root.querySelector('[data-wx-hourly]');
+      var retry = root.querySelector('[data-wx-retry]');
+      var advice = note.getAttribute(lang() === 'en'
+        ? 'data-advice-en' : 'data-advice-zh') || '';
+      if (dayWxState === 'ok' && d) {
+        var info = WMO[d.code] || WMO[3];
+        icon.innerHTML = wxIcon(info[2]);
+        cond.textContent = lang() === 'en' ? info[1] : info[0];
+        temps.textContent = Math.round(d.low) + '° – ' + Math.round(d.high) +
+          '°C' + (d.precip == null ? '' :
+            ' · ' + L('降水概率最高 ', 'Rain chance up to ') +
+            Math.round(d.precip) + '%');
+        note.textContent = L('逐小时预报 · 数据：Open-Meteo · 更新于 ',
+                             'Hourly forecast · Source: Open-Meteo · updated ') +
+          dayWxAtLabel + '。' + advice;
+        if (lang() === 'en')
+          note.textContent = 'Hourly forecast · Source: Open-Meteo · updated ' +
+            dayWxAtLabel + '. ' + advice;
+        renderDayHourly(hourly, date, d.hours);
+        retry.hidden = true;
+      } else if (dayWxState === 'error' || dayWxState === 'ok') {
+        icon.innerHTML = wxIcon(day === 3 ? 'snow' : 'cloud');
+        cond.textContent = cond.getAttribute(lang() === 'en' ? 'data-en' : 'data-zh');
+        temps.textContent = temps.getAttribute(lang() === 'en' ? 'data-en' : 'data-zh');
+        note.textContent = L('逐小时预报暂不可用，联网后点重试。以上为参考预报。',
+                             'Hourly forecast unavailable — reconnect and tap retry. Reference forecast above.') +
+          advice;
+        if (lang() === 'en')
+          note.textContent = 'Hourly forecast unavailable — reconnect and tap retry. ' +
+            'Reference forecast above. ' + advice;
+        renderDayHourly(hourly, date, null);
+        retry.hidden = false;
+      } else {
+        note.textContent = L('逐小时预报加载中… ', 'Loading hourly forecast… ') + advice;
+        if (lang() === 'en')
+          note.textContent = 'Loading hourly forecast… ' + advice;
+        retry.hidden = true;
+      }
+    }
+  }
+  function parseDayWx(j, dates) {
+    var daily = j && j.daily;
+    if (!daily || !daily.time || !daily.time.length) return false;
+    var byDate = {};
+    daily.time.forEach(function (date, i) {
+      byDate[date] = {
+        code: daily.weather_code ? daily.weather_code[i] : null,
+        high: daily.temperature_2m_max ? daily.temperature_2m_max[i] : null,
+        low: daily.temperature_2m_min ? daily.temperature_2m_min[i] : null,
+        precip: daily.precipitation_probability_max
+          ? daily.precipitation_probability_max[i] : null,
+        hours: []
+      };
+    });
+    if (j.hourly && j.hourly.time) {
+      j.hourly.time.forEach(function (iso, i) {
+        var date = String(iso).slice(0, 10);
+        if (!byDate[date]) return;
+        byDate[date].hours.push({
+          hour: parseInt(String(iso).slice(11, 13), 10),
+          temp: j.hourly.temperature_2m ? j.hourly.temperature_2m[i] : null,
+          code: j.hourly.weather_code ? j.hourly.weather_code[i] : null,
+          precip: j.hourly.precipitation_probability
+            ? j.hourly.precipitation_probability[i] : null
+        });
+      });
+    }
+    /* Only the dates this place owns: Chongqing's range spans Day 3,
+       whose forecast must stay Wulong's whichever reply lands last. */
+    Object.keys(byDate).forEach(function (date) {
+      if (dates.indexOf(date) > -1) dayWxData[date] = byDate[date];
+    });
+    return true;
+  }
+  function fetchDayWeather(force) {
+    if (!force && dayWxState === 'ok' && Date.now() - dayWxAt < 30 * 60000) {
+      renderDayWeather(); return;
+    }
+    if (dayWxState === 'loading') return;
+    if (!window.fetch) { dayWxState = 'error'; renderDayWeather(); return; }
+    dayWxState = 'loading'; renderDayWeather();
+    function load(place, start, end, dates) {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat +
+        '&longitude=' + place.lon +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
+        'precipitation_probability_max' +
+        '&hourly=temperature_2m,weather_code,precipitation_probability' +
+        '&timezone=Asia%2FShanghai&start_date=' + start + '&end_date=' + end;
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (j) { return parseDayWx(j, dates); }).catch(function () { return false; });
+    }
+    Promise.all([
+      load(PLACES.chongqing, DAY_DATES[0], DAY_DATES[3],
+           [DAY_DATES[0], DAY_DATES[1], DAY_DATES[3]]),
+      load(PLACES.wulong, DAY_DATES[2], DAY_DATES[2], [DAY_DATES[2]])
+    ]).then(function (results) {
+      var any = results.some(function (r) { return r; });
+      dayWxState = any ? 'ok' : 'error';
+      if (any) {
+        dayWxAt = Date.now();
+        dayWxAtLabel = new Intl.DateTimeFormat(
+          lang() === 'en' ? 'en-GB' : 'zh-CN',
+          { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit',
+            hour12: false }).format(new Date());
+      }
+      renderDayWeather();
+    });
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll('[data-wx-retry]'), function (btn) {
+      btn.addEventListener('click', function () { fetchDayWeather(true); });
+    });
+
   function renderHome() {
     renderSchedule();
     if (document.documentElement.getAttribute('data-tab') === 'home') fetchWeather(false);
@@ -5152,19 +5647,23 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
   }
   document.addEventListener('cq:tabshow', function (e) {
     if (e.detail === 'home') renderHome();
+    if (e.detail === 'itinerary') fetchDayWeather(false);
   });
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) renderHome();
+    if (!document.hidden) { renderHome(); fetchDayWeather(false); }
   });
   if ('MutationObserver' in window) {
-    new MutationObserver(function () { renderSchedule(); renderWeather(); })
+    new MutationObserver(function () { renderSchedule(); renderWeather(); renderDayWeather(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
   setInterval(function () {
-    if (!document.hidden &&
-        document.documentElement.getAttribute('data-tab') === 'home') renderHome();
+    if (document.hidden) return;
+    var tab = document.documentElement.getAttribute('data-tab');
+    if (tab === 'home') renderHome();
+    else if (tab === 'itinerary') fetchDayWeather(false);
   }, 60000);
   renderHome();
+  fetchDayWeather(false);
 })();
 </script>
 </body>
