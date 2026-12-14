@@ -12,7 +12,7 @@ python -m http.server 8080
 
 Open `http://localhost:8080/index.html` in your browser. Localhost is a secure context for service workers. For phone installation, deploy the contents of this directory to an HTTPS static host, open the resulting URL in Chrome (Android) or Safari (iOS), and choose Install / Add to Home Screen. The app must be loaded online once before relying on the service worker. The provided separate `chongqing-trip.html` is a portable, local-file edition, without service-worker installation.
 
-**Privacy:** this itinerary contains exact travel dates, flights, accommodation and plans; the theatre order reference has been removed. Use private or access-controlled hosting, or explicitly accept that this itinerary is public before publishing. The app contains no analytics or cloud storage. Trip progress, packing, spending and notes are stored in browser localStorage, separately for each device and site origin. Export a JSON backup before clearing browser data or changing devices. Import replaces existing records after confirmation.
+**Privacy:** this itinerary contains exact travel dates, flights, accommodation and plans; the theatre order reference has been removed. Use private or access-controlled hosting, or explicitly accept that this itinerary is public before publishing. The app contains no analytics or cloud storage. Trip progress, spending and notes are stored in browser localStorage, separately for each device and site origin. Export a JSON backup before clearing browser data or changing devices. Import replaces existing records after confirmation.
 
 ## Offline behaviour
 
@@ -27,7 +27,7 @@ The worker caches the HTML, manifest and app icons. The itinerary, local tools a
 
 ## Verification
 
-Inline scripts and worker passed Node.js syntax checks. Mobile Chromium isolated-document tests verified bilingual switching, section navigation, activity and packing toggles, expense entry and total, note entry, state writes via a simulated localStorage implementation, and offline schematic display with network requests blocked. Direct navigation to localhost and file URLs was blocked by the test environment's browser policy, so full service-worker installation, persistence across actual page reloads and live map requests could not be end-to-end verified. Check these on your target device before departure.
+Inline scripts and worker passed Node.js syntax checks. Mobile Chromium isolated-document tests verified bilingual switching, section navigation, activity toggles, expense entry and total, note entry, state writes via a simulated localStorage implementation, and offline schematic display with network requests blocked. Direct navigation to localhost and file URLs was blocked by the test environment's browser policy, so full service-worker installation, persistence across actual page reloads and live map requests could not be end-to-end verified. Check these on your target device before departure.
 
 ## GitHub Pages deployment
 
