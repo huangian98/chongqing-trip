@@ -17,7 +17,7 @@
 <meta content="山城四日" name="apple-mobile-web-app-title"/>
 <link href="assets/panda-192.png" rel="apple-touch-icon" sizes="180x180"/>
 <link href="assets/panda-192.png" rel="icon" sizes="192x192" type="image/png"/>
-<title>山城四日行程 · 2026/12/16–12/19</title>
+<title>山城四日</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&amp;family=Noto+Serif+SC:wght@700;900&amp;display=swap" rel="stylesheet"/>
@@ -605,7 +605,7 @@ footer{padding:30px 0 46px}
 .offline-route{scroll-margin-top:130px}.appbar .lang-toggle button.on{background:var(--ink);color:var(--surface)}.appbar .lang-toggle button:not(.on){background:transparent;color:var(--muted)}
 @media(max-width:650px){.hero .sub{max-height:5em;overflow:auto;scrollbar-width:thin}.hero .inner{padding-top:24px!important}.hero .chip{padding:5px 9px!important;font-size:11px!important}.hero .credit{font-size:10px!important}.hero h1{font-size:29px!important}}
 </style></head>
-<body><header class="appbar"><div class="appbar-inner"><a class="brand" href="#overview"><span class="brand-mark">山</span><span><strong>重庆 · CHONGQING</strong><small>16–19 DEC 2026</small></span></a><div class="appbar-actions"><span class="connection" id="connection" role="status"></span><button aria-label="Install app" class="app-btn icon-btn" id="install-help" type="button">↓ <span data-en="Install" data-zh="安装">安装</span></button><div aria-label="Language" class="lang-toggle" role="group">
+<body><header class="appbar"><div class="appbar-inner"><a class="brand" href="#overview"><img class="brand-mark" src="assets/panda-192.png" alt=""/><span><strong>山城四日</strong><small>16–19 DEC 2026</small></span></a><div class="appbar-actions"><span class="connection" id="connection" role="status"></span><button aria-label="Install app" class="app-btn icon-btn" id="install-help" type="button">↓ <span data-en="Install" data-zh="安装">安装</span></button><div aria-label="Language" class="lang-toggle" role="group">
 <button class="on" id="btn-zh" type="button">中文</button>
 <button id="btn-en" type="button">EN</button>
 </div></div></div></header>
@@ -1997,7 +1997,6 @@ footer{padding:30px 0 46px}
             el.textContent = (lang === 'en') ? el.getAttribute('data-en') : el.getAttribute('data-zh');
           }
           document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
-          document.title = (lang === 'en') ? 'Pandas, Snowy Karsts, Neon Skylines & Spicy Hotpot · Chongqing, 16–19 Dec 2026' : '山城四日行程 · 2026/12/16–12/19';
           btnZh.classList.toggle('on', lang !== 'en');
           btnEn.classList.toggle('on', lang === 'en');
         }
