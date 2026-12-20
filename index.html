@@ -765,11 +765,26 @@ footer{padding:30px 0 46px}
   border-radius:14px;border:1px solid var(--line);background:var(--surface)}
 .photo-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
 .photo-meta{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.photo-thumb{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.photo-thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo-thumb-remove{position:absolute;top:6px;right:6px;width:28px;height:28px;min-height:28px;border:0;
+  border-radius:50%;background:rgba(10,16,28,.72);color:#fff;font-size:16px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.photo-thumb-remove:hover{background:rgba(192,57,43,.92)}
+.photo-btn.at-max{opacity:.45}
 .jrn-photo-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;margin-top:12px}
 .jrn-photo{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;
   border-radius:14px;border:1px solid var(--line);background:var(--surface-2)}
 .jrn-photo-btn.expanded{cursor:zoom-out}
 .jrn-photo-btn.expanded .jrn-photo{max-height:none;object-fit:contain}
+/* several photos on one entry: thumbnail grid, tap one to expand it
+   across the full width of the entry */
+.jrn-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.jrn-photos .jrn-photo-btn{margin-top:0;aspect-ratio:4/3;border-radius:14px;overflow:hidden}
+.jrn-photos .jrn-photo{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;border:0}
+.jrn-photos .jrn-photo-btn.expanded{grid-column:1/-1;aspect-ratio:auto}
+.jrn-photos .jrn-photo-btn.expanded .jrn-photo{height:auto;max-height:80vh;object-fit:contain;border-radius:14px}
 .jrn-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .jrn-count{margin:0;font-size:13px;color:var(--muted);font-weight:600}
 .export-btn{display:inline-flex;align-items:center;gap:8px}
@@ -2677,7 +2692,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <section class="tracker" id="journal">
 <div class="card panel">
 <h2 class="sec-title" data-en="Travel Journal" data-zh="旅行日记">旅行日记</h2>
-<p class="sec-lede" data-en="A few lines each night — the pandas, the lights, the hotpot — with a photo if you like. Entries are listed newest first; export them as a PDF to keep." data-zh="每晚记几句——熊猫、灯火、火锅——也可以配一张照片。新写的日记排在最前面，写完可导出 PDF 留念。">每晚记几句——熊猫、灯火、火锅——也可以配一张照片。新写的日记排在最前面，写完可导出 PDF 留念。</p>
+<p class="sec-lede" data-en="A few lines each night — the pandas, the lights, the hotpot — with photos if you like. Entries are listed newest first; export them as a PDF to keep." data-zh="每晚记几句——熊猫、灯火、火锅——也可以配几张照片。新写的日记排在最前面，写完可导出 PDF 留念。">每晚记几句——熊猫、灯火、火锅——也可以配几张照片。新写的日记排在最前面，写完可导出 PDF 留念。</p>
 <p class="store-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-en="Entries and photos are stored on this device and browser only — they don't sync, and clearing browser data removes them. Export a PDF to keep a backup." data-zh="日记和照片保存在此设备/浏览器中，不会同步；清除浏览器数据会一并删掉。导出 PDF 可留一份备份。">日记和照片保存在此设备/浏览器中，不会同步；清除浏览器数据会一并删掉。导出 PDF 可留一份备份。</span></p>
 <form class="tracker-form" id="jrn-form" novalidate>
 <p class="editing-banner" data-en="Editing this entry — save to apply your changes." data-zh="正在编辑这一篇，保存后生效。">正在编辑这一篇，保存后生效。</p>
@@ -2686,15 +2701,15 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
 <div class="field"><label for="jrn-title" data-en="Title (optional)" data-zh="标题（可选）">标题（可选）</label><input id="jrn-title" maxlength="120" type="text"/></div>
 <div class="field field-wide"><label for="jrn-body" data-en="Entry" data-zh="正文">正文</label><textarea id="jrn-body"></textarea></div>
 <div class="field field-wide">
-<label id="jrn-photo-label" data-en="Photo (optional)" data-zh="照片（可选）">照片（可选）</label>
+<label id="jrn-photo-label" data-en="Photos (optional)" data-zh="照片（可选）">照片（可选）</label>
 <div class="photo-row">
-<input accept="image/*" aria-labelledby="jrn-photo-label" class="photo-input" id="jrn-photo" type="file"/>
+<input accept="image/*" aria-labelledby="jrn-photo-label" class="photo-input" id="jrn-photo" multiple type="file"/>
 <label class="btn-ghost photo-btn" for="jrn-photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.4"/></svg><span id="jrn-photo-btn-text">添加照片</span></label>
-<span class="photo-hint" data-en="Take one or pick from your gallery. Photos are shrunk before saving, so several fit on this device." data-zh="可现拍，也可从相册选。保存前会自动缩小，一台设备能存好几张。">可现拍，也可从相册选。保存前会自动缩小，一台设备能存好几张。</span>
+<span class="photo-hint" data-en="Take photos or pick several from your gallery at once — up to 9 per entry. Photos are shrunk before saving, so several fit on this device." data-zh="可现拍，也可从相册一次选多张，每篇最多 9 张。保存前会自动缩小，一台设备能存好几张。">可现拍，也可从相册一次选多张，每篇最多 9 张。保存前会自动缩小，一台设备能存好几张。</span>
 </div>
 <div class="photo-preview" hidden id="jrn-photo-preview">
-<img alt="" id="jrn-photo-img"/>
-<div class="photo-preview-bar"><span class="photo-meta" id="jrn-photo-meta"></span><button class="mini-btn danger" id="jrn-photo-remove" type="button">移除照片</button></div>
+<div class="photo-grid" id="jrn-photo-grid"></div>
+<div class="photo-preview-bar"><span class="photo-meta" id="jrn-photo-meta"></span><button class="mini-btn danger" id="jrn-photo-remove" type="button">全部移除</button></div>
 </div>
 </div>
 </div>
@@ -3260,9 +3275,17 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       amountErr: '请输入大于 0 的金额。', bodyErr: '请先写一点正文。', dateErr: '请选择日期。',
       expAdded: '已添加。', jrnAdded: '已添加日记。', saved: '已保存修改。', deleted: '已删除。',
       storageErr: '无法保存到浏览器（可能处于无痕模式），记录仅保留在当前页面。',
-      photoAdd: '添加照片', photoReplace: '更换照片', photoRemove: '移除照片',
-      photoProcessing: '正在处理照片…', photoReady: '照片已准备好，保存日记时一并存下。',
-      photoErr: '这张照片读不出来，换一张 JPG 或 PNG 试试。',
+      photoAdd: '添加照片', photoAddMore: '继续添加照片',
+      photoRemove: '移除照片', photoRemoveAll: '全部移除',
+      photoRemoveN: function (i, n) { return '移除第 ' + i + ' 张照片（共 ' + n + ' 张）'; },
+      photoProcessing: '正在处理照片…',
+      photoReady: function (n) { return n + ' 张照片已准备好，保存日记时一并存下。'; },
+      photoErr: '这些照片读不出来，换 JPG 或 PNG 试试。',
+      photoErrSome: function (failed) {
+        return '有 ' + failed + ' 张照片读不出来，已跳过，其余已添加。';
+      },
+      photoMax: function (max) { return '每篇日记最多 ' + max + ' 张照片。'; },
+      photoMeta: function (n, kb) { return '共 ' + n + ' 张 · 约 ' + kb + ' KB'; },
       photoAlt: '日记照片', photoExpand: '点按放大照片', photoShrink: '点按收起照片',
       photoShrunk: '已保存（为腾出空间，照片缩小了一些）。',
       quotaErr: '浏览器存储空间已满，这篇只保留在当前页面，刷新后会消失。删掉几张旧照片后，编辑这篇再保存即可存下；或先导出 PDF 备份。',
@@ -3336,9 +3359,22 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       amountErr: 'Enter an amount above ¥0.', bodyErr: 'Write something first.', dateErr: 'Pick a date.',
       expAdded: 'Expense added.', jrnAdded: 'Journal entry added.', saved: 'Changes saved.', deleted: 'Deleted.',
       storageErr: 'Could not save to the browser (private mode?) — entries will only last while this page is open.',
-      photoAdd: 'Add photo', photoReplace: 'Replace photo', photoRemove: 'Remove photo',
-      photoProcessing: 'Processing photo…', photoReady: 'Photo ready — it saves with the entry.',
-      photoErr: 'That photo could not be read — try a JPG or PNG.',
+      photoAdd: 'Add photos', photoAddMore: 'Add more photos',
+      photoRemove: 'Remove photo', photoRemoveAll: 'Remove all',
+      photoRemoveN: function (i, n) { return 'Remove photo ' + i + ' of ' + n; },
+      photoProcessing: 'Processing photos…',
+      photoReady: function (n) {
+        return n + (n === 1 ? ' photo' : ' photos') + ' ready — they save with the entry.';
+      },
+      photoErr: 'Those photos could not be read — try JPG or PNG.',
+      photoErrSome: function (failed) {
+        return failed + (failed === 1 ? ' photo' : ' photos') +
+          ' could not be read and were skipped; the rest were added.';
+      },
+      photoMax: function (max) { return 'Up to ' + max + ' photos per entry.'; },
+      photoMeta: function (n, kb) {
+        return n + (n === 1 ? ' photo' : ' photos') + ' · ~' + kb + ' KB';
+      },
       photoAlt: 'Journal photo', photoExpand: 'Tap to enlarge photo', photoShrink: 'Tap to shrink photo',
       photoShrunk: 'Saved (the photo was shrunk a little to fit).',
       quotaErr: 'Browser storage is full, so this entry only lasts while this page is open. Delete a few older photos, then edit and re-save this entry — or export a PDF backup first.',
@@ -3817,15 +3853,38 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
     return Math.max(1, Math.round(bytes / 1024)) + ' KB';
   }
-  /* Save, and if storage is full and the new item carries an image,
-     shrink that image in steps and retry before giving up. Resolves
+  /* Save, and if storage is full and the new item carries image(s),
+     shrink them in steps and retry before giving up. The field may be
+     a single data URL (documents) or an array of them (journal
+     photos — the largest is shrunk first each round). Resolves
      'ok' | 'shrunk' | 'quota' | 'err'. */
   function saveWithImageShrink(key, data, holder, field, steps) {
-    field = field || 'img';
+    field = field || 'imgs';
     if (save(key, data)) return Promise.resolve('ok');
     if (!isQuotaErr(lastSaveErr)) return Promise.resolve('err');
-    if (!holder || !holder[field] ||
-        holder[field].indexOf('data:image/') !== 0) return Promise.resolve('quota');
+    if (!holder || !holder[field]) return Promise.resolve('quota');
+    if (Array.isArray(holder[field])) {
+      var rounds = 0;
+      var shrinkLargest = function () {
+        if (rounds++ >= 14 || !holder[field].length)
+          return Promise.resolve('quota');
+        var idx = 0;
+        holder[field].forEach(function (src, i) {
+          if (src.length > holder[field][idx].length) idx = i;
+        });
+        return loadImageEl(holder[field][idx]).then(function (img) {
+          var edge = Math.max(400,
+            Math.floor(Math.max(img.naturalWidth, img.naturalHeight) * 0.82));
+          holder[field][idx] = drawToJpeg(
+            img, img.naturalWidth, img.naturalHeight, edge, 0.66);
+          if (save(key, data)) return 'shrunk';
+          if (!isQuotaErr(lastSaveErr)) return 'err';
+          return shrinkLargest();
+        }, function () { return 'quota'; });
+      };
+      return shrinkLargest();
+    }
+    if (holder[field].indexOf('data:image/') !== 0) return Promise.resolve('quota');
     steps = steps || [[1024, 0.72], [800, 0.62], [640, 0.55]];
     var i = 0;
     function next() {
@@ -3841,58 +3900,115 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     return next();
   }
 
-  /* ---------- Journal ---------- */
+  /* ---------- Journal ----------
+     An entry's photos live in `imgs` (array of JPEG data URLs, up to
+     JRN_MAX_PHOTOS). Entries saved by the older single-photo version
+     carry `img` instead; those are folded into `imgs` on load. */
+  var JRN_MAX_PHOTOS = 9;
+  function entryImgs(e) {
+    var out = [];
+    if (Array.isArray(e.imgs)) {
+      e.imgs.forEach(function (src) {
+        if (typeof src === 'string' && src.indexOf('data:image/') === 0)
+          out.push(src);
+      });
+    }
+    if (!out.length && typeof e.img === 'string' &&
+        e.img.indexOf('data:image/') === 0) out.push(e.img);
+    return out.slice(0, JRN_MAX_PHOTOS);
+  }
   var journal = load(JRN_KEY).filter(function (e) {
     return e && typeof e.date === 'string' && typeof e.body === 'string' && e.body.trim();
   });
   journal.forEach(function (e) {
-    if (typeof e.img !== 'string' || e.img.indexOf('data:image/') !== 0) delete e.img;
+    var imgs = entryImgs(e);
+    if (imgs.length) e.imgs = imgs; else delete e.imgs;
+    delete e.img;
   });
   var jrnEditingId = null, jrnConfirmId = null, jrnConfirmTimer = null;
-  var jrnPendingImg = null, jrnPhotoBusy = false;
+  var jrnPendingImgs = [], jrnPhotoBusy = false;
   var jrnForm = $('jrn-form'), jrnDate = $('jrn-date'), jrnTitle = $('jrn-title'),
       jrnBody = $('jrn-body'), jrnSubmit = $('jrn-submit'),
       jrnCancel = $('jrn-cancel'), jrnStatus = $('jrn-status'),
       jrnPhoto = $('jrn-photo'), jrnPhotoBtnText = $('jrn-photo-btn-text'),
-      jrnPhotoPreview = $('jrn-photo-preview'), jrnPhotoImg = $('jrn-photo-img'),
+      jrnPhotoPreview = $('jrn-photo-preview'), jrnPhotoGrid = $('jrn-photo-grid'),
       jrnPhotoMeta = $('jrn-photo-meta'), jrnPhotoRemove = $('jrn-photo-remove'),
       jrnCount = $('jrn-count'), jrnExport = $('jrn-export'),
       jrnExportStatus = $('jrn-export-status');
 
   function updateJrnPhotoUI() {
-    jrnPhotoBtnText.textContent = jrnPendingImg ? t().photoReplace : t().photoAdd;
-    jrnPhotoRemove.textContent = t().photoRemove;
-    if (jrnPendingImg) {
-      jrnPhotoImg.src = jrnPendingImg;
-      jrnPhotoImg.alt = t().photoAlt;
-      jrnPhotoMeta.textContent = 'JPEG · ~' + dataUrlKb(jrnPendingImg) + ' KB';
+    var n = jrnPendingImgs.length;
+    jrnPhotoBtnText.textContent = n ? t().photoAddMore : t().photoAdd;
+    jrnPhotoBtnText.parentNode.classList.toggle('at-max', n >= JRN_MAX_PHOTOS);
+    jrnPhotoRemove.textContent = t().photoRemoveAll;
+    jrnPhotoGrid.textContent = '';
+    jrnPendingImgs.forEach(function (src, i) {
+      var thumb = make('div', 'photo-thumb');
+      var img = make('img');
+      img.src = src;
+      img.alt = t().photoAlt + ' ' + (i + 1) + '/' + n;
+      thumb.appendChild(img);
+      var remove = make('button', 'photo-thumb-remove', '×');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', t().photoRemoveN(i + 1, n));
+      remove.addEventListener('click', function () {
+        jrnPendingImgs.splice(i, 1);
+        updateJrnPhotoUI();
+        setStatus(jrnStatus, jrnPendingImgs.length
+          ? t().photoReady(jrnPendingImgs.length) : '', false);
+      });
+      thumb.appendChild(remove);
+      jrnPhotoGrid.appendChild(thumb);
+    });
+    if (n) {
+      var kb = jrnPendingImgs.reduce(function (sum, src) {
+        return sum + dataUrlKb(src);
+      }, 0);
+      jrnPhotoMeta.textContent = t().photoMeta(n, kb);
       jrnPhotoPreview.hidden = false;
     } else {
-      jrnPhotoImg.removeAttribute('src');
       jrnPhotoMeta.textContent = '';
       jrnPhotoPreview.hidden = true;
     }
   }
   jrnPhoto.addEventListener('change', function () {
-    var file = jrnPhoto.files && jrnPhoto.files[0];
+    var files = jrnPhoto.files ? Array.prototype.slice.call(jrnPhoto.files) : [];
     jrnPhoto.value = '';
-    if (!file) return;
+    if (!files.length) return;
+    var room = JRN_MAX_PHOTOS - jrnPendingImgs.length;
+    if (room <= 0) {
+      setStatus(jrnStatus, t().photoMax(JRN_MAX_PHOTOS), true);
+      return;
+    }
+    var overLimit = files.length > room;
+    files = files.slice(0, room);
     jrnPhotoBusy = true;
     jrnSubmit.disabled = true;
     setStatus(jrnStatus, t().photoProcessing, false);
-    compressImageFile(file, 1280, 0.8).then(function (dataUrl) {
-      jrnPendingImg = dataUrl;
-      updateJrnPhotoUI();
-      setStatus(jrnStatus, t().photoReady, false);
-    }).catch(function () {
-      setStatus(jrnStatus, t().photoErr, true);
+    var added = 0, failed = 0;
+    /* one at a time, so the photos keep the order they were picked in */
+    files.reduce(function (chain, file) {
+      return chain.then(function () {
+        return compressImageFile(file, 1280, 0.8).then(function (dataUrl) {
+          jrnPendingImgs.push(dataUrl);
+          added++;
+          updateJrnPhotoUI();
+        }).catch(function () { failed++; });
+      });
+    }, Promise.resolve()).then(function () {
+      if (added && failed) setStatus(jrnStatus, t().photoErrSome(failed), true);
+      else if (added && overLimit)
+        setStatus(jrnStatus, t().photoMax(JRN_MAX_PHOTOS), true);
+      else if (added)
+        setStatus(jrnStatus, t().photoReady(jrnPendingImgs.length), false);
+      else setStatus(jrnStatus, t().photoErr, true);
     }).then(function () {
       jrnPhotoBusy = false;
       jrnSubmit.disabled = false;
     });
   });
   jrnPhotoRemove.addEventListener('click', function () {
-    jrnPendingImg = null;
+    jrnPendingImgs = [];
     jrnPhoto.value = '';
     updateJrnPhotoUI();
     setStatus(jrnStatus, '');
@@ -3913,7 +4029,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
     jrnDate.value = todayISO();
     jrnTitle.value = '';
     jrnBody.value = '';
-    jrnPendingImg = null;
+    jrnPendingImgs = [];
     jrnPhoto.value = '';
     updateJrnPhotoUI();
     jrnSubmit.textContent = t().addJrn;
@@ -3921,7 +4037,9 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
   function renderJournal() {
     var list = $('jrn-list');
     list.textContent = '';
-    var photoCount = journal.filter(function (e) { return !!e.img; }).length;
+    var photoCount = journal.reduce(function (sum, e) {
+      return sum + entryImgs(e).length;
+    }, 0);
     jrnCount.textContent = journal.length ? t().countJrn(journal.length, photoCount) : '';
     jrnExport.disabled = !journal.length;
     if (!journal.length) {
@@ -3937,20 +4055,29 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       card.appendChild(make('div', 'jrn-date', formatDate(e.date)));
       if (e.title) card.appendChild(make('h3', 'jrn-title', e.title));
       card.appendChild(make('p', 'jrn-body', e.body));
-      if (e.img) {
-        var photoBtn = make('button', 'jrn-photo-btn');
-        photoBtn.type = 'button';
-        photoBtn.setAttribute('aria-label', t().photoExpand);
-        var photo = make('img', 'jrn-photo');
-        photo.src = e.img;
-        photo.alt = e.title || t().photoAlt;
-        photo.loading = 'lazy';
-        photoBtn.appendChild(photo);
-        photoBtn.addEventListener('click', function () {
-          var expanded = photoBtn.classList.toggle('expanded');
-          photoBtn.setAttribute('aria-label', expanded ? t().photoShrink : t().photoExpand);
+      var imgs = entryImgs(e);
+      if (imgs.length) {
+        /* one photo keeps the full-width treatment; several become a
+           thumbnail grid where tapping one expands it full width */
+        var holder = imgs.length > 1 ? make('div', 'jrn-photos') : card;
+        imgs.forEach(function (src, i) {
+          var photoBtn = make('button', 'jrn-photo-btn');
+          photoBtn.type = 'button';
+          var suffix = imgs.length > 1 ? ' ' + (i + 1) + '/' + imgs.length : '';
+          photoBtn.setAttribute('aria-label', t().photoExpand + suffix);
+          var photo = make('img', 'jrn-photo');
+          photo.src = src;
+          photo.alt = (e.title || t().photoAlt) + suffix;
+          photo.loading = 'lazy';
+          photoBtn.appendChild(photo);
+          photoBtn.addEventListener('click', function () {
+            var expanded = photoBtn.classList.toggle('expanded');
+            photoBtn.setAttribute('aria-label',
+              (expanded ? t().photoShrink : t().photoExpand) + suffix);
+          });
+          holder.appendChild(photoBtn);
         });
-        card.appendChild(photoBtn);
+        if (holder !== card) card.appendChild(holder);
       }
       var foot = make('div', 'jrn-foot');
       foot.appendChild(actionButtons(
@@ -3960,7 +4087,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
           jrnDate.value = e.date;
           jrnTitle.value = e.title || '';
           jrnBody.value = e.body;
-          jrnPendingImg = e.img || null;
+          jrnPendingImgs = entryImgs(e);
           jrnPhoto.value = '';
           updateJrnPhotoUI();
           jrnForm.classList.add('editing');
@@ -4017,7 +4144,9 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
           e.date = jrnDate.value;
           e.title = jrnTitle.value.trim();
           e.body = jrnBody.value.trim();
-          if (jrnPendingImg) e.img = jrnPendingImg; else delete e.img;
+          if (jrnPendingImgs.length) e.imgs = jrnPendingImgs.slice();
+          else delete e.imgs;
+          delete e.img;
           target = e;
         }
       });
@@ -4026,7 +4155,7 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
         id: uid(), date: jrnDate.value, title: jrnTitle.value.trim(),
         body: jrnBody.value.trim(), created: Date.now()
       };
-      if (jrnPendingImg) target.img = jrnPendingImg;
+      if (jrnPendingImgs.length) target.imgs = jrnPendingImgs.slice();
       journal.push(target);
     }
     jrnSubmit.disabled = true;
@@ -4225,7 +4354,9 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       draw(line, M, y, '30px ' + SANS, MUTED);
       y += 44;
     });
-    var photoCount = entries.filter(function (e) { return !!e.img; }).length;
+    var photoCount = entries.reduce(function (sum, e) {
+      return sum + entryImgs(e).length;
+    }, 0);
     draw(t().countJrn(entries.length, photoCount) + ' · ' +
       (en ? 'Exported ' : '导出于 ') + formatDate(todayISO()),
       M, y + 10, '25px ' + SANS, MUTED);
@@ -4253,21 +4384,45 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
         draw(line, M, y, '30px ' + SANS, INK);
         y += 52;
       });
-      var img = images[idx];
-      if (img) {
+      var entryImages = (images[idx] || []).filter(function (img) { return !!img; });
+      function drawPhoto(img, x, yy, dw, dh, cover) {
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, yy, dw, dh, 18);
+        else ctx.rect(x, yy, dw, dh);
+        ctx.clip();
+        if (cover) {
+          /* fill the cell, cropping the longer side like object-fit:cover */
+          var scale = Math.max(dw / img.naturalWidth, dh / img.naturalHeight);
+          var sw = dw / scale, sh = dh / scale;
+          ctx.drawImage(img,
+            (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh,
+            x, yy, dw, dh);
+        } else {
+          ctx.drawImage(img, x, yy, dw, dh);
+        }
+        ctx.restore();
+      }
+      if (entryImages.length === 1) {
+        var img = entryImages[0];
         var dw = CW, dh = CW * img.naturalHeight / img.naturalWidth;
         if (dh > 660) { dh = 660; dw = dh * img.naturalWidth / img.naturalHeight; }
         ensure(dh + 28);
         y += 18;
-        var x = M + (CW - dw) / 2;
-        ctx.save();
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(x, y, dw, dh, 18);
-        else ctx.rect(x, y, dw, dh);
-        ctx.clip();
-        ctx.drawImage(img, x, y, dw, dh);
-        ctx.restore();
+        drawPhoto(img, M + (CW - dw) / 2, y, dw, dh, false);
         y += dh + 10;
+      } else if (entryImages.length > 1) {
+        /* several photos: two-column grid of 4:3 cells */
+        var gap = 24, cellW = (CW - gap) / 2, cellH = cellW * 3 / 4;
+        y += 18;
+        for (var pi = 0; pi < entryImages.length; pi += 2) {
+          ensure(cellH + 10);
+          drawPhoto(entryImages[pi], M, y, cellW, cellH, true);
+          if (entryImages[pi + 1])
+            drawPhoto(entryImages[pi + 1], M + cellW + gap, y, cellW, cellH, true);
+          y += cellH + gap;
+        }
+        y += 10 - gap;
       }
       if (idx < entries.length - 1) {
         if (y + 130 > BOTTOM) { finishPage(); startPage(); }
@@ -4287,8 +4442,9 @@ html:not([data-tab="home"]) .home-hotel-top{display:none!important}
       return (a.created || 0) - (b.created || 0);
     });
     Promise.all(entries.map(function (e) {
-      return e.img ? loadImageEl(e.img).catch(function () { return null; })
-                   : Promise.resolve(null);
+      return Promise.all(entryImgs(e).map(function (src) {
+        return loadImageEl(src).catch(function () { return null; });
+      }));
     })).then(function (images) {
       var pages = renderJournalPages(entries, images);
       var en = lang() === 'en';
